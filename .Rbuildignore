@@ -14,3 +14,10 @@
 ^CONTRIBUTING\.md$
 ^data-raw$
 ^tests/testthat/_problems$
+^pixi\.toml$
+^pixi\.lock$
+^\.pixi$
+^\.build$
+^\.jupyter$
+^preview$
+^ui-tests$

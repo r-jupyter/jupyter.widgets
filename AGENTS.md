@@ -49,6 +49,17 @@ that messages are in English.
 roxygen2 is configured with `r6 = FALSE`: classes are documented with their
 function, or in a topic of their own (`?Widget`, `?Selection`), by hand.
 
+## Integration test
+
+`preview/` (with `pixi.toml` and `ui-tests/`) is the integration test, and
+a preview of the checkout in JupyterLab: `pixi run check` runs
+`preview/widgets.ipynb` on xeus-r, `pixi run ui-check` in JupyterLab with
+Playwright. It is not part of the R package: keep it in `.Rbuildignore`,
+and out of testthat and `R CMD check`. It runs locally and in CI
+(`integration.yaml`). A new feature worth showing gets a section in the
+notebook, checked in `preview/check.py` and `ui-tests/tests/widgets.spec.ts`,
+which find cells by how their source starts. See `preview/README.md`.
+
 ## Invariants
 
 - The comm target `jupyter.widget`, the control comm
