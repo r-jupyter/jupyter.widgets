@@ -4,3 +4,4 @@
 *.Rcheck
 *.tar.gz
 docs
+tests/testthat/_problems

@@ -1,0 +1,35 @@
+Package: jupyter.widgets
+Title: 'Jupyter' Widgets for R
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science",
+        role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: Interactive 'Jupyter' widgets, such as sliders, buttons and
+    text boxes, for R in 'Jupyter' notebooks run by the 'xeus-r' kernel. The
+    widgets of 'ipywidgets' are R6 classes that hold the comm of the widget's
+    model and keep its traits in sync with the frontend. Their classes are
+    generated from the widget model specification of 'ipywidgets', and other
+    packages can define widgets of their own.
+License: MIT + file LICENSE
+URL: https://github.com/r-jupyter/jupyter.widgets
+BugReports: https://github.com/r-jupyter/jupyter.widgets/issues
+Encoding: UTF-8
+Depends:
+    R (>= 4.5.0)
+Imports:
+    cli,
+    hera (>= 1.0.0),
+    R6,
+    rlang,
+    utils
+Suggests:
+    jsonlite,
+    testthat (>= 3.0.0),
+    withr
+Remotes:
+    r-jupyter/hera
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE, r6 = FALSE)
+Config/roxygen2/version: 8.1.2
