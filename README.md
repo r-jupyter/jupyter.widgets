@@ -90,3 +90,7 @@ JupyterLab needs the widget manager of ipywidgets, the `jupyterlab_widgets`
 package, as for Python's widgets. jupyter.widgets is not one of the core
 packages of [jupyter](https://github.com/r-jupyter/jupyter): attach it when
 a notebook uses widgets.
+
+To try this checkout in JupyterLab, with xeus-r and the widget manager,
+without installing anything else: `pixi run preview`. See
+[preview/README.md](preview/README.md).

@@ -1,0 +1,47 @@
+name: Integration
+
+# The integration test: jupyter.widgets from this checkout, with xeus-r and
+# hera at the commits of preview/pins.txt, in JupyterLab with its widget
+# manager. preview/widgets.ipynb runs on the kernel, then in JupyterLab
+# with Playwright. Not part of the R package, nor of R CMD check.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    env:
+      LANGUAGE: en
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.86.0
+          cache: true
+      - name: Install
+        run: pixi run setup
+      - name: Run the notebook on the kernel
+        run: pixi run check
+      - name: Run it in JupyterLab
+        if: success() || failure()
+        run: pixi run ui-check
+        env:
+          PLAYWRIGHT_WITH_DEPS: "1"
+      - name: Keep the notebook that ran, and the Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration
+          path: |
+            .build/widgets.ipynb
+            ui-tests/playwright-report/
+            ui-tests/test-results/
+          if-no-files-found: ignore

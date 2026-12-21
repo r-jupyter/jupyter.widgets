@@ -5,3 +5,10 @@
 *.tar.gz
 docs
 tests/testthat/_problems
+.pixi
+.build
+.jupyter
+ui-tests/node_modules
+ui-tests/test-results
+ui-tests/playwright-report
+ui-tests/.yarn
