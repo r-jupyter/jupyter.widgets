@@ -20,7 +20,7 @@ library(jupyter.widgets)
 slider <- IntSlider(value = 5, min = 0, max = 10, description = "Slider")
 text <- IntText(description = "Text")
 jslink(list(slider, "value"), list(text, "value"))
-HBox(list(slider, text))
+HBox(slider, text)
 ```
 
 Each widget is an [R6](https://r6.r-lib.org/) object that holds the comm

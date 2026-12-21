@@ -100,7 +100,7 @@ fixed <- function(x) {
 #' a <- IntSlider(value = 1)
 #' b <- IntSlider(value = 2)
 #' out <- interactive_output(function(a, b) a + b, list(a = a, b = b))
-#' HBox(list(VBox(list(a, b)), out))
+#' HBox(VBox(a, b), out)
 #'
 #' @export
 interactive_output <- function(f, controls) {

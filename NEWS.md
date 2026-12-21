@@ -22,3 +22,7 @@
   * `link()` and `dlink()` link traits through R, with a transformation.
   * `Output$capture()` shows what code prints, its messages, warnings and
     errors, and its plot, as a cell does.
+  * Containers (`VBox()`, `HBox()`, `Box()`, `GridBox()`, `Tab()`,
+    `Accordion()`, `Stack()`) take their children in `...`, by position,
+    with rlang's splicing: `VBox(a, b)`, `VBox(!!!widgets)`. Their other
+    arguments are given by name. `$children` is still the trait.
