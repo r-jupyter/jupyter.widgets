@@ -58,6 +58,19 @@ interact(
 )
 ```
 
+Layout templates place widgets in CSS grids, as in ipywidgets:
+
+```r
+grid <- GridspecLayout(3, 3, height = "300px")
+grid[1, ] <- Button("Top")
+grid[2:3, 1] <- Button("Left")
+grid[2:3, 2:3] <- Textarea()
+grid
+```
+
+`AppLayout()` has a header, a footer and sidebars; `TwoByTwoLayout()` four
+areas.
+
 `link()` and `dlink()` connect traits through R, with a transformation;
 `jslink()` and `jsdlink()` in the frontend, without R.
 

@@ -222,3 +222,35 @@ test_that("DOM widgets show as widget views", {
   )
   expect_match(output$data$`text/plain`, "IntSlider widget")
 })
+
+test_that("local traits are never sent, nor taken from the frontend", {
+  kernel <- hera::local_mock_kernel()
+  Local <- R6::R6Class(
+    "Local",
+    inherit = jupyter.widget.DOMWidget,
+    cloneable = FALSE,
+    active = list(
+      secret = function(value) private$.binding("secret", value)
+    ),
+    private = list(
+      traits = function() {
+        traits_extend(super$traits(), secret = trait_local(trait_int(1L)))
+      }
+    )
+  )
+  w <- Local$new()
+  expect_false("secret" %in% names(kernel$sent(w$comm)[[1]]$data$state))
+  n <- length(kernel$sent(w$comm))
+  seen <- NULL
+  w$observe("secret", function(new, ...) seen <<- new)
+  w$secret <- 2
+  expect_identical(seen, 2L)
+  expect_length(kernel$sent(w$comm), n)
+
+  frontend_update(kernel, w, secret = 3L)
+  expect_identical(w$secret, 2L)
+
+  kernel$frontend_send(w$comm, list(method = "request_state"))
+  expect_false("secret" %in% names(last_sent(kernel, w)$data$state))
+  expect_snapshot(trait_local(trait_int(1L)))
+})

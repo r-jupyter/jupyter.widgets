@@ -65,7 +65,14 @@ def text(start):
     )
 
 
-for start in ["slider <- IntSlider(", "button <- Button(", "interact(", "Tab("]:
+for start in [
+    "slider <- IntSlider(",
+    "button <- Button(",
+    "interact(",
+    "Tab(",
+    "app <- AppLayout(",
+    "grid <- GridspecLayout(",
+]:
     check(
         any(WIDGET_VIEW in o.get("data", {}) for o in outputs(start)),
         f"a widget shows: {start}",
@@ -102,6 +109,25 @@ check(
         for m in models
     ),
     "dlink() converts 20 \u00b0C to 68 \u00b0F",
+)
+
+# Layout templates are grids of their layouts' CSS: the sidebar set in R
+# changed the areas of the AppLayout.
+layouts = [m["state"] for m in models if m.get("model_name") == "LayoutModel"]
+check(
+    any(
+        (s.get("grid_template_areas") or "").startswith('"header header header"\n"left-sidebar center center"')
+        for s in layouts
+    ),
+    "the AppLayout follows its sidebar",
+)
+check(
+    any(
+        s.get("grid_template_areas")
+        == '"widget001 widget001 widget001"\n"widget002 widget003 widget003"\n"widget002 widget003 widget003"'
+        for s in layouts
+    ),
+    "the GridspecLayout has its areas",
 )
 
 print()

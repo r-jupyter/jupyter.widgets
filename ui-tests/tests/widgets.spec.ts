@@ -98,4 +98,22 @@ test('the widgets notebook', async ({ page, tmpPath }) => {
   const tabs = await run(page, 'Tab(');
   await expect(tabs.getByRole('tab', { name: 'Person' })).toBeVisible();
   await expect(tabs.locator('.widget-text input')).toHaveValue('Ada');
+
+  // Layout templates: CSS grids, which follow their areas.
+  const app = await run(page, 'app <- AppLayout(');
+  const grid = app.locator('.widget-gridbox');
+  await expect(grid.getByRole('button', { name: 'Header' })).toBeVisible();
+  await expect(grid).toHaveCSS('grid-template-rows', /^40px .* 40px$/);
+  await run(page, 'app$left_sidebar <- Button(');
+  await expect(grid.getByRole('button', { name: 'Sidebar' })).toBeVisible();
+
+  const gridspec = await run(page, 'grid <- GridspecLayout(');
+  const top = gridspec.getByRole('button', { name: 'Top' });
+  const left = gridspec.getByRole('button', { name: 'Left' });
+  await expect(top).toBeVisible();
+  // The top button spans the 3 columns, the left one the 2 rows below
+  const topBox = await top.boundingBox();
+  const leftBox = await left.boundingBox();
+  expect(topBox!.width).toBeGreaterThan(2 * leftBox!.width);
+  expect(leftBox!.height).toBeGreaterThan(1.5 * topBox!.height);
 });
