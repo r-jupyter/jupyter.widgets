@@ -17,3 +17,33 @@ frontend_update <- function(
     buffers = buffers
   )
 }
+
+# The frontend clicks a button.
+frontend_click <- function(kernel, button) {
+  kernel$frontend_send(
+    button$comm,
+    list(method = "custom", content = list(event = "click"))
+  )
+}
+
+# The outputs that R last sent for an Output widget, as the frontend shows
+# them.
+sent_outputs <- function(kernel, output) {
+  sent <- kernel$sent(output$comm)
+  for (message in rev(sent)) {
+    state <- if (message$type == "open") {
+      message$data$state
+    } else {
+      message$data$state
+    }
+    if ("outputs" %in% names(state)) {
+      return(state$outputs)
+    }
+  }
+  NULL
+}
+
+# What a cell displayed, by MIME type.
+displayed <- function(kernel) {
+  lapply(kernel$outputs(), function(output) output$data)
+}

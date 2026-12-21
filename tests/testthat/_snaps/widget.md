@@ -5,7 +5,7 @@
     Output
       <IntSlider widget> no frontend
 
-# values are checked
+# values are checked, and invalid ones never sent
 
     Code
       IntSlider(value = 1.5)
@@ -48,7 +48,7 @@
       Error:
       ! `value` can't be `NULL`.
 
-# containers hold widgets
+# containers hold widgets, sent as references
 
     Code
       VBox(list(a, 1))

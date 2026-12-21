@@ -9,8 +9,10 @@ test_that("widgets work outside a kernel, without a frontend", {
   expect_snapshot(slider)
 })
 
-test_that("values are checked", {
+test_that("values are checked, and invalid ones never sent", {
+  kernel <- hera::local_mock_kernel()
   slider <- IntSlider()
+  n <- length(kernel$sent(slider$comm))
   expect_snapshot(error = TRUE, {
     IntSlider(value = 1.5)
     IntSlider(orientation = "diagonal")
@@ -19,13 +21,25 @@ test_that("values are checked", {
     slider$update(value = 1, nope = 2)
     slider$`_model_name` <- "x"
   })
-  # Nothing changed
+  # Nothing changed, nothing sent
   expect_identical(slider$value, 0L)
+  expect_length(kernel$sent(slider$comm), n)
 })
 
-test_that("$update() sets several traits", {
+test_that("$update() sets several traits, in one message", {
+  kernel <- hera::local_mock_kernel()
   slider <- IntSlider()
+  n <- length(kernel$sent(slider$comm))
   slider$update(min = 10, max = 20, value = 15)
+  expect_length(kernel$sent(slider$comm), n + 1L)
+  expect_identical(
+    last_sent(kernel, slider)$data,
+    list(
+      method = "update",
+      state = list(min = 10L, max = 20L, value = 15L),
+      buffer_paths = list()
+    )
+  )
   expect_identical(
     slider$state()[c("min", "max", "value")],
     list(min = 10L, max = 20L, value = 15L)
@@ -34,7 +48,8 @@ test_that("$update() sets several traits", {
   expect_true(all(c("value", "layout", "_model_name") %in% slider$keys()))
 })
 
-test_that("observers are called with the changes", {
+test_that("observers are called with the changes, of R and of the frontend", {
+  kernel <- hera::local_mock_kernel()
   slider <- IntSlider()
   changes <- list()
   remove <- slider$observe(
@@ -50,7 +65,7 @@ test_that("observers are called with the changes", {
   )
   slider$value <- 3
   slider$value <- 3
-  slider$max <- 50
+  frontend_update(kernel, slider, max = 50L)
   slider$min <- 1
   expect_identical(
     changes,
@@ -89,15 +104,28 @@ test_that("non-syntactic traits have bindings", {
   expect_identical(box$`_dom_classes`, "b")
 })
 
-test_that("containers hold widgets", {
+test_that("containers hold widgets, sent as references", {
+  kernel <- hera::local_mock_kernel()
   a <- IntSlider()
   b <- Text()
   box <- VBox(list(a, b))
   expect_identical(box$children, list(a, b))
+  expect_identical(
+    unlist(kernel$sent(box$comm)[[1]]$data$state$children),
+    paste0("IPY_MODEL_", c(a$model_id, b$model_id))
+  )
+  # A reference from the frontend is the widget
+  frontend_update(
+    kernel,
+    box,
+    children = list(paste0("IPY_MODEL_", b$model_id))
+  )
+  expect_identical(box$children, list(b))
   expect_snapshot(error = TRUE, VBox(list(a, 1)))
 })
 
-test_that("widgets of other packages extend the classes", {
+test_that("widgets of other packages extend the classes, and open their own models", {
+  kernel <- hera::local_mock_kernel()
   Counter <- R6::R6Class(
     "Counter",
     cloneable = FALSE,
@@ -118,4 +146,8 @@ test_that("widgets of other packages extend the classes", {
   expect_identical(counter$count, 2L)
   expect_identical(counter$`_model_name`, "CounterModel")
   expect_s3_class(counter$layout, "jupyter.widget.Layout")
+  state <- kernel$sent(counter$comm)[[1]]$data$state
+  expect_identical(state$`_model_name`, "CounterModel")
+  expect_identical(state$`_model_module`, "my-counter")
+  expect_identical(state$count, 2L)
 })

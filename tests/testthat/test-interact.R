@@ -1,4 +1,50 @@
+# interact() and its family, through the mock kernel, as the frontend sees
+# them: the messages R sends, and those the frontend sends back.
+
+test_that("interact() displays a box of controls and an output", {
+  kernel <- hera::local_mock_kernel()
+  w <- interact(function(n = 2L) n * 10)
+
+  view <- displayed(kernel)[[1]][["application/vnd.jupyter.widget-view+json"]]
+  expect_identical(view$model_id, w$model_id)
+
+  open <- kernel$sent(w$comm)[[1]]
+  expect_identical(open$type, "open")
+  expect_identical(open$data$state$`_model_name`, "VBoxModel")
+  expect_identical(
+    unlist(open$data$state$children),
+    paste0("IPY_MODEL_", c(w$controls$n$model_id, w$output$model_id))
+  )
+
+  # The output shows the result, as a cell would
+  outputs <- sent_outputs(kernel, w$output)
+  expect_identical(outputs[[1]]$output_type, "stream")
+  expect_identical(outputs[[1]]$text, "[1] 20\n")
+})
+
+test_that("a control changed in the frontend runs the function again", {
+  kernel <- hera::local_mock_kernel()
+  w <- interactive_widget(function(n = 2L) {
+    cat("n is", n, "\n")
+    n * 10
+  })
+  frontend_update(kernel, w$controls$n, value = 3L)
+  expect_identical(w$result, 30)
+  outputs <- sent_outputs(kernel, w$output)
+  expect_length(outputs, 1L)
+  expect_identical(outputs[[1]]$text, "n is 3 \n[1] 30\n")
+
+  # One update of the outputs at each run, not one for clearing and one
+  # for showing
+  updates <- Filter(
+    function(m) m$type == "send" && "outputs" %in% names(m$data$state),
+    kernel$sent(w$output$comm)
+  )
+  expect_length(updates, 2L)
+})
+
 test_that("controls come from abbreviations and default values", {
+  kernel <- hera::local_mock_kernel()
   f <- function(
     n = 10L,
     x = 0.5,
@@ -10,20 +56,31 @@ test_that("controls come from abbreviations and default values", {
     NULL
   }
   w <- interactive_widget(f, n = c(1, 100))
-  controls <- w$controls
-  expect_named(controls, c("n", "x", "flag", "name", "colour", "day"))
-  expect_s3_class(controls$n, "jupyter.widget.IntSlider")
+  model <- function(name) {
+    kernel$sent(w$controls[[name]]$comm)[[1]]$data$state$`_model_name`
+  }
   expect_identical(
-    c(controls$n$min, controls$n$max, controls$n$value),
-    c(1L, 100L, 50L)
+    vapply(names(w$controls), model, ""),
+    c(
+      n = "IntSliderModel",
+      x = "FloatSliderModel",
+      flag = "CheckboxModel",
+      name = "TextModel",
+      colour = "DropdownModel",
+      day = "DatePickerModel"
+    )
   )
-  expect_s3_class(controls$x, "jupyter.widget.FloatSlider")
-  expect_identical(c(controls$x$min, controls$x$max), c(-0.5, 1.5))
-  expect_s3_class(controls$flag, "jupyter.widget.Checkbox")
-  expect_s3_class(controls$name, "jupyter.widget.Text")
-  expect_s3_class(controls$colour, "jupyter.widget.Dropdown")
-  expect_s3_class(controls$day, "jupyter.widget.DatePicker")
-  expect_identical(controls$n$description, "n")
+  n <- kernel$sent(w$controls$n$comm)[[1]]$data$state
+  expect_identical(
+    n[c("min", "max", "value", "description")],
+    list(min = 1L, max = 100L, value = 50L, description = "n")
+  )
+  x <- kernel$sent(w$controls$x$comm)[[1]]$data$state
+  expect_identical(c(x$min, x$max), c(-0.5, 1.5))
+  colour <- kernel$sent(w$controls$colour$comm)[[1]]$data$state
+  expect_identical(unlist(colour$`_options_labels`), c("red", "blue"))
+  day <- kernel$sent(w$controls$day$comm)[[1]]$data$state
+  expect_identical(day$value, list(year = 2026L, month = 11L, date = 21L))
 })
 
 test_that("abbreviations follow ipywidgets for sliders", {
@@ -38,61 +95,70 @@ test_that("abbreviations follow ipywidgets for sliders", {
 })
 
 test_that("widgets and fixed values are used as they are", {
+  kernel <- hera::local_mock_kernel()
   slider <- IntSlider(value = 3)
   w <- interactive_widget(function(a, b) a * b, a = slider, b = fixed(2))
-  expect_identical(w$controls$a, slider)
-  expect_named(w$controls, "a")
-  expect_identical(w$args, list(a = 3L, b = 2))
-  expect_identical(w$result, 6)
+  expect_identical(w$controls, list(a = slider))
+  expect_identical(
+    kernel$sent(w$comm)[[1]]$data$state$children[[1]],
+    paste0("IPY_MODEL_", slider$model_id)
+  )
+  frontend_update(kernel, slider, value = 4L)
+  expect_identical(w$args, list(a = 4L, b = 2))
+  expect_identical(sent_outputs(kernel, w$output)[[1]]$text, "[1] 8\n")
 })
 
-test_that("the result follows the controls", {
-  w <- interactive_widget(function(n = 2L) {
-    cat("n is", n, "\n")
-    n * 10
-  })
-  expect_identical(w$result, 20)
-  w$controls$n$value <- 3
-  expect_identical(w$result, 30)
-  outputs <- w$output$outputs
-  expect_identical(outputs[[1]]$text, "n is 3 \n[1] 30\n")
-  expect_s3_class(w, "jupyter.widget.VBox")
-  expect_identical(w$children[[2]], w$output)
-})
-
-test_that("interact_manual() waits for its button", {
+test_that("interact_manual() runs when the frontend clicks its button", {
   kernel <- hera::local_mock_kernel()
   w <- interact_manual(function(n = 2L) n * 10)
-  expect_null(w$result)
-  w$controls$n$value <- 4
-  expect_null(w$result)
   button <- w$children[[2]]
-  expect_s3_class(button, "jupyter.widget.Button")
-  button$click()
-  expect_identical(w$result, 40)
-  # interact() shows the widget
   expect_identical(
-    kernel$outputs()[[
-      1
-    ]]$data$`application/vnd.jupyter.widget-view+json`$model_id,
-    w$model_id
+    kernel$sent(button$comm)[[1]]$data$state$description,
+    "Run"
   )
+  expect_length(sent_outputs(kernel, w$output), 0L)
+
+  frontend_update(kernel, w$controls$n, value = 4L)
+  expect_null(w$result)
+
+  frontend_click(kernel, button)
+  expect_identical(w$result, 40)
+  expect_identical(sent_outputs(kernel, w$output)[[1]]$text, "[1] 40\n")
 })
 
-test_that("errors and plots show in the output", {
+test_that("errors, warnings and plots show in the output", {
+  kernel <- hera::local_mock_kernel()
   w <- interactive_widget(function(n = 2L) {
     if (n > 2) {
       stop("too big")
     }
+    if (n < 2) {
+      warning("small")
+    }
     plot(seq_len(n))
     invisible(n)
   })
-  types <- vapply(w$output$outputs, function(x) x$output_type, "")
-  expect_identical(types, "display_data")
-  expect_true("image/png" %in% names(w$output$outputs[[1]]$data))
+  outputs <- sent_outputs(kernel, w$output)
+  expect_length(outputs, 1L)
+  expect_identical(outputs[[1]]$output_type, "display_data")
+  png <- jsonlite::base64_dec(outputs[[1]]$data$`image/png`)
+  expect_identical(png[2:4], charToRaw("PNG"))
 
-  w$controls$n$value <- 3
-  expect_identical(w$output$outputs[[1]]$text, "Error: too big\n")
+  frontend_update(kernel, w$controls$n, value = 3L)
+  outputs <- sent_outputs(kernel, w$output)
+  expect_identical(
+    outputs,
+    list(list(
+      output_type = "stream",
+      name = "stderr",
+      text = "Error: too big\n"
+    ))
+  )
+
+  frontend_update(kernel, w$controls$n, value = 1L)
+  outputs <- sent_outputs(kernel, w$output)
+  expect_identical(outputs[[1]]$text, "Warning: small\n")
+  expect_identical(outputs[[2]]$output_type, "display_data")
 })
 
 test_that("bad abbreviations are errors", {
@@ -105,11 +171,12 @@ test_that("bad abbreviations are errors", {
 })
 
 test_that("interactive_output() follows its controls", {
+  kernel <- hera::local_mock_kernel()
   a <- IntSlider(value = 1)
   b <- IntSlider(value = 2)
   out <- interactive_output(function(a, b) a + b, list(a = a, b = b))
-  expect_identical(out$outputs[[1]]$text, "[1] 3\n")
-  b$value <- 5
-  expect_identical(out$outputs[[1]]$text, "[1] 6\n")
+  expect_identical(sent_outputs(kernel, out)[[1]]$text, "[1] 3\n")
+  frontend_update(kernel, b, value = 5L)
+  expect_identical(sent_outputs(kernel, out)[[1]]$text, "[1] 6\n")
   expect_snapshot(error = TRUE, interactive_output(identity, list(a)))
 })
