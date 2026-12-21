@@ -47,6 +47,20 @@ size$value    # 2
 size$label    # "Medium"
 ```
 
+`interact()` makes controls for a function's arguments, as in ipywidgets,
+and shows its result, plots included:
+
+```r
+interact(
+  function(n = c(10, 500), colour = c("steelblue", "tomato")) {
+    hist(rnorm(n), col = colour, main = NULL)
+  }
+)
+```
+
+`link()` and `dlink()` connect traits through R, with a transformation;
+`jslink()` and `jsdlink()` in the frontend, without R.
+
 ## How it works
 
 The classes of the widgets, such as `jupyter.widget.IntSlider`, are
@@ -73,4 +87,6 @@ pak::pak("r-jupyter/jupyter.widgets")
 ```
 
 JupyterLab needs the widget manager of ipywidgets, the `jupyterlab_widgets`
-package, as for Python's widgets.
+package, as for Python's widgets. jupyter.widgets is not one of the core
+packages of [jupyter](https://github.com/r-jupyter/jupyter): attach it when
+a notebook uses widgets.

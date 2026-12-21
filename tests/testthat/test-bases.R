@@ -44,7 +44,9 @@ test_that("$capture() shows printed output, messages and the value", {
   })
   expect_identical(value, 42)
   types <- vapply(out$outputs, function(x) x$name %||% x$output_type, "")
-  expect_identical(types, c("stdout", "stderr", "display_data"))
+  expect_identical(types, c("stdout", "stderr"))
+  expect_identical(out$outputs[[1]]$text, "[1] \"printed\"\n[1] 42\n")
+  expect_identical(out$outputs[[2]]$text, "a message\n")
 })
 
 test_that("jslink() links traits in the frontend", {

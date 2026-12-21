@@ -20,12 +20,13 @@ Depends:
     R (>= 4.5.0)
 Imports:
     cli,
+    grDevices,
     hera (>= 1.0.0),
+    jsonlite,
     R6,
     rlang,
     utils
 Suggests:
-    jsonlite,
     testthat (>= 3.0.0),
     withr
 Remotes:

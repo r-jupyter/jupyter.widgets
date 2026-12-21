@@ -15,3 +15,10 @@
     `$options`); buttons have `$on_click()`, output widgets `$display()` and
     `$capture()`; `jslink()` and `jsdlink()` link traits in the frontend.
   * Widgets work outside a kernel, without a frontend.
+  * `interact()`, `interactive_widget()` (ipywidgets' `interactive()`),
+    `interact_manual()`, `fixed()` and `interactive_output()` make controls
+    for a function's arguments from abbreviations, as in ipywidgets, and
+    show its result.
+  * `link()` and `dlink()` link traits through R, with a transformation.
+  * `Output$capture()` shows what code prints, its messages, warnings and
+    errors, and its plot, as a cell does.
