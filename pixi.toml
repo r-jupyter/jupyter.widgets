@@ -46,6 +46,6 @@ R_PROFILE_USER = "/dev/null"
 
 [tasks]
 setup = { cmd = "bash preview/setup.sh", description = "Build xeus-r, install hera, and jupyter.widgets from this checkout" }
-preview = { cmd = "jupyter lab preview/widgets.ipynb", depends-on = ["setup"], description = "Open the widgets notebook in JupyterLab" }
+preview = { cmd = "bash preview/preview.sh", depends-on = ["setup"], description = "Open a copy of the widgets notebook in JupyterLab: changes are not kept" }
 check = { cmd = "python preview/check.py", depends-on = ["setup"], description = "Run the widgets notebook on the kernel, and check its widgets" }
 ui-check = { cmd = "bash preview/ui-check.sh", depends-on = ["setup"], description = "Run the widgets notebook in JupyterLab, with Playwright" }
