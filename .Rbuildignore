@@ -1,0 +1,15 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^LICENSE\.md$
+^README\.md$
+^AGENTS\.md$
+^CLAUDE\.md$
+^air\.toml$
+^\.github$
+^\.git$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$
+^CONTRIBUTING\.md$
+^data-raw$

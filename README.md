@@ -1,6 +1,76 @@
 # jupyter.widgets
 
-Jupyter widgets for R, in notebooks run by the
-[xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel.
+<!-- badges: start -->
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/r-jupyter/jupyter.widgets/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/jupyter.widgets/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
-Work in progress: see the pull requests.
+[Jupyter widgets](https://ipywidgets.readthedocs.io/) for R, in notebooks
+run by the [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel:
+sliders, buttons, text boxes, dropdowns, boxes and the rest of
+ipywidgets' controls, rendered by JupyterLab's own widget manager.
+
+> [!NOTE]
+> Experimental, and not released. It needs the next release of xeus-r,
+> 1.0.0, and of hera, which are not out yet either.
+
+```r
+library(jupyter.widgets)
+
+slider <- IntSlider(value = 5, min = 0, max = 10, description = "Slider")
+text <- IntText(description = "Text")
+jslink(list(slider, "value"), list(text, "value"))
+HBox(list(slider, text))
+```
+
+Each widget is an [R6](https://r6.r-lib.org/) object that holds the comm
+of its model, and keeps its traits in sync with the frontend:
+
+```r
+slider$value          # what the user chose
+slider$value <- 8     # moves the slider
+
+slider$observe("value", function(new, ...) {
+  cat("The slider is at", new, "\n")
+})
+
+button <- Button("Click me", button_style = "success")
+button$on_click(function() slider$value <- 0)
+button
+```
+
+Selection widgets keep their options' values in R, and show their labels:
+
+```r
+size <- Dropdown(c(Small = 1, Medium = 2, Large = 3), value = 2)
+size$value    # 2
+size$label    # "Medium"
+```
+
+## How it works
+
+The classes of the widgets, such as `jupyter.widget.IntSlider`, are
+generated from ipywidgets' widget model specification by
+[jupyter.widgets.generate](https://github.com/r-jupyter/jupyter.widgets.generate):
+each declares its traits, the model it is in the frontend, and an active
+binding per trait. The base classes, `jupyter.widget.Widget` and
+`jupyter.widget.DOMWidget`, do the work: they check values, and speak the
+[Jupyter widgets message protocol](https://github.com/jupyter-widgets/ipywidgets/blob/main/packages/schema/messages.md)
+through [hera](https://github.com/r-jupyter/hera)'s comms.
+
+Other packages can define widgets of their own, with frontend models of
+their own, the way Python packages do with ipywidgets: a class that
+inherits from `jupyter.widget.DOMWidget` and lists its traits. See
+`?Widget`.
+
+Outside a kernel, widgets work without a frontend: their values can be set
+and read, but nothing shows them.
+
+## Installation
+
+```r
+pak::pak("r-jupyter/jupyter.widgets")
+```
+
+JupyterLab needs the widget manager of ipywidgets, the `jupyterlab_widgets`
+package, as for Python's widgets.
