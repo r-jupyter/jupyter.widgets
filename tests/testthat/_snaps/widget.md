@@ -23,7 +23,7 @@
     Condition
       Error in `IntSlider()`:
       ! Unknown trait `nope`.
-      i <jupyter.widget.IntSlider> has the traits `_model_module`, `_model_module_version`, `_model_name`, `_view_module`, `_view_module_version`, `_view_name`, `_view_count`, `_dom_classes`, `layout`, `tabbable`, `tooltip`, `behavior`, `continuous_update`, `description`, `description_allow_html`, `disabled`, `max`, `min`, ..., `style`, and `value`.
+      i <jupyter.widget.IntSlider> has the traits `layout`, `tabbable`, `tooltip`, `behavior`, `continuous_update`, `description`, `description_allow_html`, `disabled`, `max`, `min`, `orientation`, `readout`, `readout_format`, `step`, `style`, and `value`.
     Code
       slider$value <- "a"
     Condition

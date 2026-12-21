@@ -71,7 +71,7 @@
     Code
       trait_string(NULL, allow_none = TRUE, read_only = TRUE)
     Output
-      <trait: string> default: NULL (or NULL) (read only)
+      <trait: string> default: NULL (read only)
 
 # traits_extend() adds and replaces traits
 
