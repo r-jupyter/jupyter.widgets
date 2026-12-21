@@ -100,6 +100,7 @@ test_that("containers hold widgets", {
 test_that("widgets of other packages extend the classes", {
   Counter <- R6::R6Class(
     "Counter",
+    cloneable = FALSE,
     inherit = jupyter.widget.DOMWidget,
     active = list(count = function(value) private$.binding("count", value)),
     private = list(

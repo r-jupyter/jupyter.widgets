@@ -12,8 +12,9 @@
 \code{\link[hera:display]{hera::display()}} would.
 \item \verb{$append_stdout(text)}, \verb{$append_stderr(text)}: shows text, as printed
 output or as messages.
-\item \verb{$capture(code)}: runs \code{code}, and shows what it prints, its messages,
-and its value if visible.
+\item \verb{$capture(code)}: runs \code{code}, and shows what it prints, its messages
+and warnings, the plot it draws, and its value if visible, as a cell
+would. An error is shown, and \verb{$capture()} returns \code{NULL}.
 \item \verb{$clear_output()}: removes the outputs.
 }
 }

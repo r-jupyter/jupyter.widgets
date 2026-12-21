@@ -73,6 +73,7 @@ trait gives the usual \code{widget$name} interface:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{Counter <- R6::R6Class("Counter",
   inherit = jupyter.widget.DOMWidget,
+  cloneable = FALSE,
   active = list(
     count = function(value) private$.binding("count", value)
   ),

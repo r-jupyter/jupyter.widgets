@@ -56,8 +56,9 @@ jupyter.widget.ButtonBase <- R6::R6Class(
 #'   [hera::display()] would.
 #' * `$append_stdout(text)`, `$append_stderr(text)`: shows text, as printed
 #'   output or as messages.
-#' * `$capture(code)`: runs `code`, and shows what it prints, its messages,
-#'   and its value if visible.
+#' * `$capture(code)`: runs `code`, and shows what it prints, its messages
+#'   and warnings, the plot it draws, and its value if visible, as a cell
+#'   would. An error is shown, and `$capture()` returns `NULL`.
 #' * `$clear_output()`: removes the outputs.
 #'
 #' @name OutputBase
@@ -96,24 +97,12 @@ jupyter.widget.OutputBase <- R6::R6Class(
     },
 
     capture = function(code) {
-      messages <- character()
-      text <- utils::capture.output({
-        result <- withCallingHandlers(
-          withVisible(code),
-          message = function(m) {
-            messages <<- c(messages, conditionMessage(m))
-            invokeRestart("muffleMessage")
-          }
-        )
-      })
-      if (length(text)) {
-        self$append_stdout(paste0(text, "\n", collapse = ""))
+      result <- output_capture(code)
+      for (output in result$outputs) {
+        private$.append(output)
       }
-      if (length(messages)) {
-        self$append_stderr(paste(messages, collapse = ""))
-      }
-      if (result$visible) {
-        self$display(result$value)
+      if (!is.null(result$rich)) {
+        self$display(result$rich)
       }
       invisible(result$value)
     },
@@ -131,6 +120,105 @@ jupyter.widget.OutputBase <- R6::R6Class(
     }
   )
 )
+
+# Runs code as a cell does: what it prints, its messages and warnings, the
+# plot it draws on a PNG device, then its value if visible and it has a rich
+# representation; otherwise the value is printed, which draws ggplot2 plots.
+output_capture <- function(code) {
+  file <- tempfile(fileext = ".png")
+  width <- getOption("jupyter.widgets.plot.width", 6)
+  height <- getOption("jupyter.widgets.plot.height", 4)
+  res <- 144
+  grDevices::png(file, width = width * res, height = height * res, res = res)
+  device <- grDevices::dev.cur()
+  grDevices::dev.control("enable")
+  on.exit({
+    if (device %in% grDevices::dev.list()) {
+      grDevices::dev.off(device)
+    }
+    unlink(file)
+  })
+
+  conditions <- character()
+  value <- NULL
+  rich <- NULL
+  text <- utils::capture.output({
+    error <- tryCatch(
+      withCallingHandlers(
+        {
+          result <- withVisible(code)
+          value <- result$value
+          if (result$visible) {
+            if (has_rich_representation(result$value)) {
+              rich <- result$value
+            } else {
+              print(result$value)
+            }
+          }
+          NULL
+        },
+        message = function(m) {
+          conditions <<- c(conditions, conditionMessage(m))
+          invokeRestart("muffleMessage")
+        },
+        warning = function(w) {
+          conditions <<- c(
+            conditions,
+            paste0("Warning: ", conditionMessage(w), "\n")
+          )
+          invokeRestart("muffleWarning")
+        }
+      ),
+      error = function(e) e
+    )
+  })
+
+  outputs <- list()
+  if (length(text)) {
+    outputs <- c(
+      outputs,
+      list(stream_output("stdout", paste0(text, "\n", collapse = "")))
+    )
+  }
+  if (!is.null(error)) {
+    conditions <- c(
+      conditions,
+      paste0("Error: ", conditionMessage(error), "\n")
+    )
+  }
+  if (length(conditions)) {
+    outputs <- c(
+      outputs,
+      list(stream_output("stderr", paste(conditions, collapse = "")))
+    )
+  }
+
+  grDevices::dev.set(device)
+  plotted <- length(grDevices::recordPlot()[[1]]) > 0
+  grDevices::dev.off(device)
+  if (plotted && file.exists(file)) {
+    png <- readBin(file, "raw", file.size(file))
+    outputs <- c(
+      outputs,
+      list(list(
+        output_type = "display_data",
+        data = list(
+          "image/png" = jsonlite::base64_enc(png),
+          "text/plain" = "<plot>"
+        ),
+        metadata = list(
+          "image/png" = list(width = width * 96, height = height * 96)
+        )
+      ))
+    )
+  }
+
+  list(outputs = outputs, value = value, rich = rich)
+}
+
+has_rich_representation <- function(x) {
+  length(setdiff(hera::mime_types(x), "text/plain")) > 0
+}
 
 stream_output <- function(name, text) {
   list(output_type = "stream", name = name, text = paste(text, collapse = ""))

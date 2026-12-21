@@ -19,6 +19,7 @@ generated <- function() {
       "Selection",
       "MultipleSelection",
       "ButtonBase",
+      "Interactive",
       "OutputBase"
     )
   )
