@@ -77,6 +77,7 @@ print.jupyter_widget_trait <- function(x, ...) {
     cli::format_inline("<trait: {x$type}> default: {default}"),
     if (isTRUE(x$allow_none) && !is.null(x$default)) " (or NULL)",
     if (isTRUE(x$read_only)) " (read only)",
+    if (isFALSE(x$sync)) " (local)",
     "\n",
     sep = ""
   )
@@ -629,4 +630,29 @@ json_any <- function(value) {
   } else {
     value
   }
+}
+
+#' A trait of the R object only
+#'
+#' `trait_local()` makes a trait that the frontend doesn't have, as a trait
+#' of ipywidgets without `sync=True`: it is checked, set and observed as the
+#' others, but never sent to the frontend, nor taken from it. Layout
+#' templates such as [AppLayout()] keep the widgets of their areas so.
+#'
+#' @param trait A trait, such as `trait_bool()`.
+#'
+#' @returns The trait, marked as local.
+#'
+#' @examples
+#' trait_local(trait_bool(TRUE))
+#'
+#' @export
+trait_local <- function(trait) {
+  if (!is_trait(trait)) {
+    cli::cli_abort(
+      "{.arg trait} must be a trait, not {.obj_type_friendly {trait}}."
+    )
+  }
+  trait$sync <- FALSE
+  trait
 }

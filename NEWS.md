@@ -26,3 +26,9 @@
     `Accordion()`, `Stack()`) take their children in `...`, by position,
     with rlang's splicing: `VBox(a, b)`, `VBox(!!!widgets)`. Their other
     arguments are given by name. `$children` is still the trait.
+  * Layout templates, as in ipywidgets: `AppLayout()`, `TwoByTwoLayout()`
+    and `GridspecLayout()`, whose areas are set with R's indexing
+    (`grid[1, ] <- widget`). They are `GridBox` widgets: the frontend needs
+    nothing more.
+  * `trait_local()` makes traits of the R object only, never synced with
+    the frontend, as traits of ipywidgets without `sync=True`.

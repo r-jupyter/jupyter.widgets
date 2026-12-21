@@ -20,6 +20,11 @@ generated <- function() {
       "MultipleSelection",
       "ButtonBase",
       "Interactive",
+      "LayoutTemplate",
+      # Not generated: GridBox widgets, tested in test-templates.R
+      "AppLayout",
+      "TwoByTwoLayout",
+      "GridspecLayout",
       "OutputBase"
     )
   )

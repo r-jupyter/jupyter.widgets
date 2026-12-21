@@ -358,8 +358,14 @@ jupyter.widget.Widget <- R6::R6Class(
       }
     },
 
+    # The traits that the frontend has: all but those of trait_local().
+    .synced = function() {
+      local <- vapply(private$.traits, function(t) isFALSE(t$sync), TRUE)
+      names(private$.traits)[!local]
+    },
+
     # The state as JSON, all of it or some traits.
-    .json_state = function(keys = names(private$.traits)) {
+    .json_state = function(keys = private$.synced()) {
       state <- namedlist()
       for (name in keys) {
         state[name] <- list(trait_to_json(
@@ -372,6 +378,7 @@ jupyter.widget.Widget <- R6::R6Class(
 
     # Sends traits to the frontend, unless they are held by $hold_sync().
     .sync = function(names, method = "update") {
+      names <- intersect(names, private$.synced())
       if (!is.null(private$.held)) {
         private$.held <- union(private$.held, names)
         return(invisible())
@@ -428,7 +435,7 @@ jupyter.widget.Widget <- R6::R6Class(
       switch(
         data$method %||% "",
         update = private$.handle_update(data, message$buffers),
-        request_state = private$.sync(names(private$.traits)),
+        request_state = private$.sync(private$.synced()),
         custom = {
           for (handler in private$.custom_handlers) {
             handler(data$content, message$buffers)
@@ -445,7 +452,7 @@ jupyter.widget.Widget <- R6::R6Class(
       state <- json_insert_buffers(data$state, data$buffer_paths, buffers)
       values <- list()
       rejected <- character()
-      for (name in intersect(names(state), names(private$.traits))) {
+      for (name in intersect(names(state), private$.synced())) {
         trait <- private$.traits[[name]]
         value <- tryCatch(
           trait_check(trait, trait_from_json(trait, state[[name]]), name, NULL),
