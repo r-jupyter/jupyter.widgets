@@ -5,17 +5,11 @@
 \alias{jupyter.widget.GridBox}
 \title{GridBox widget}
 \usage{
-GridBox(
-  children = list(),
-  box_style = "",
-  layout = NULL,
-  tabbable = NULL,
-  tooltip = NULL,
-  ...
-)
+GridBox(..., box_style = "", layout = NULL, tabbable = NULL, tooltip = NULL)
 }
 \arguments{
-\item{children}{List of widget children}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> The \code{children}, widgets given by position: \code{GridBox(a, b)},
+or \code{GridBox(!!!widgets)} for a list of widgets.}
 
 \item{box_style}{Use a predefined styling for the box.}
 
@@ -24,8 +18,6 @@ GridBox(
 \item{tabbable}{Is widget tabbable?}
 
 \item{tooltip}{A tooltip caption.}
-
-\item{...}{Other traits, by name.}
 }
 \value{
 A \code{jupyter.widget.GridBox} widget.

@@ -97,7 +97,8 @@ test_that("traits can be NULL when they allow it", {
 test_that("non-syntactic traits have bindings", {
   play <- Play(`repeat` = TRUE)
   expect_true(play$`repeat`)
-  box <- Box(`_dom_classes` = "a")
+  box <- Box()
+  box$add_class("a")
   box$add_class(c("b", "a"))
   expect_identical(box$`_dom_classes`, c("a", "b"))
   box$remove_class("a")
@@ -108,7 +109,7 @@ test_that("containers hold widgets, sent as references", {
   kernel <- hera::local_mock_kernel()
   a <- IntSlider()
   b <- Text()
-  box <- VBox(list(a, b))
+  box <- VBox(a, b)
   expect_identical(box$children, list(a, b))
   expect_identical(
     unlist(kernel$sent(box$comm)[[1]]$data$state$children),
@@ -121,7 +122,31 @@ test_that("containers hold widgets, sent as references", {
     children = list(paste0("IPY_MODEL_", b$model_id))
   )
   expect_identical(box$children, list(b))
-  expect_snapshot(error = TRUE, VBox(list(a, 1)))
+  expect_snapshot(error = TRUE, VBox(a, 1))
+})
+
+test_that("containers take their children by position, or spliced", {
+  kernel <- hera::local_mock_kernel()
+  a <- IntSlider()
+  b <- Text()
+  widgets <- list(a, b)
+  box <- HBox(!!!widgets, box_style = "info")
+  expect_identical(box$children, widgets)
+  expect_identical(box$box_style, "info")
+  expect_identical(
+    unlist(kernel$sent(box$comm)[[1]]$data$state$children),
+    paste0("IPY_MODEL_", c(a$model_id, b$model_id))
+  )
+  expect_identical(VBox()$children, list())
+  tab <- Tab(a, b, titles = c("A", "B"))
+  expect_identical(tab$children, widgets)
+  expect_identical(tab$titles, c("A", "B"))
+
+  # A list, and named arguments, which are most likely misspelled
+  expect_snapshot(error = TRUE, {
+    VBox(widgets)
+    VBox(a, box_styl = "info")
+  })
 })
 
 test_that("widgets of other packages extend the classes, and open their own models", {

@@ -51,8 +51,24 @@
 # containers hold widgets, sent as references
 
     Code
-      VBox(list(a, 1))
+      VBox(a, 1)
     Condition
       Error in `VBox()`:
       ! `children[[2]]` must be a <jupyter.widget.Widget> widget, not a number.
+
+# containers take their children by position, or spliced
+
+    Code
+      VBox(widgets)
+    Condition
+      Error in `VBox()`:
+      ! `...` takes widgets, not a list.
+      i Splice a list of widgets with `!!!`: `VBox(!!!widgets)`.
+    Code
+      VBox(a, box_styl = "info")
+    Condition
+      Error in `VBox()`:
+      ! `...` takes widgets, by position.
+      x Can't use the named argument `box_styl`.
+      i Is it a misspelled argument of `VBox()`?
 

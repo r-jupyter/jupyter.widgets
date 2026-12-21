@@ -6,18 +6,18 @@
 \title{Accordion widget}
 \usage{
 Accordion(
-  children = list(),
+  ...,
   box_style = "",
   selected_index = NULL,
   titles = character(),
   layout = NULL,
   tabbable = NULL,
-  tooltip = NULL,
-  ...
+  tooltip = NULL
 )
 }
 \arguments{
-\item{children}{List of widget children}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> The \code{children}, widgets given by position: \code{Accordion(a, b)},
+or \code{Accordion(!!!widgets)} for a list of widgets.}
 
 \item{box_style}{Use a predefined styling for the box.}
 
@@ -30,8 +30,6 @@ Accordion(
 \item{tabbable}{Is widget tabbable?}
 
 \item{tooltip}{A tooltip caption.}
-
-\item{...}{Other traits, by name.}
 }
 \value{
 A \code{jupyter.widget.Accordion} widget.
