@@ -13,3 +13,4 @@
 ^vignettes/articles$
 ^CONTRIBUTING\.md$
 ^data-raw$
+^tests/testthat/_problems$
