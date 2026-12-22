@@ -130,6 +130,15 @@ check(
     "what is outside $capture() stays in the cell",
 )
 
+# anywidget(): the model of anywidget's extension, with the module.
+anywidgets = [m["state"] for m in models if m.get("model_name") == "AnyModel"]
+check(
+    len(anywidgets) == 1
+    and anywidgets[0]["count"] == 10
+    and "export default" in anywidgets[0]["_esm"],
+    "anywidget() sends its module and its traits",
+)
+
 # Layout templates are grids of their layouts' CSS: the sidebar set in R
 # changed the areas of the AppLayout.
 layouts = [m["state"] for m in models if m.get("model_name") == "LayoutModel"]

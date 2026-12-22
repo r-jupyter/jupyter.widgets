@@ -28,6 +28,8 @@ r-withr = "*"
 python = ">=3.11"
 jupyterlab = ">=4.7,<5"
 jupyterlab_widgets = ">=3.0.15,<4"
+# The JupyterLab extension of anywidget().
+anywidget = ">=0.11,<0.12"
 # Running the notebook without a browser, and in JupyterLab with
 # Playwright.
 nodejs = ">=22"

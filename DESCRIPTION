@@ -26,6 +26,7 @@ Imports:
     jsonlite,
     R6,
     rlang,
+    tools,
     utils,
     withr
 Suggests:

@@ -116,8 +116,10 @@ reference:
 
   - title: Widgets, and widgets of your own
     desc: >
-      What all widgets share, and the traits that define new ones.
+      Widgets from a JavaScript module, what all widgets share, and the
+      traits that define new ones.
     contents:
+      - anywidget
       - Widget
       - widgets
       - traits
