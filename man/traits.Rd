@@ -92,7 +92,8 @@ arguments, for each new widget: a new instance for each widget.}
 \item{naive}{Whether the date and time is naive: shown as it is,
 without a time zone. Otherwise it is sent in UTC.}
 
-\item{...}{Traits to choose from.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Traits to choose
+from.}
 }
 \value{
 A trait, an object of class \code{jupyter_widget_trait}.
