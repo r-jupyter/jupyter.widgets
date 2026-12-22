@@ -73,6 +73,9 @@ test_that("traits go to JSON and back", {
   union <- trait_union(trait_int(), trait_string(enum = "any"))
   expect_identical(round_trip(union, 2L), 2L)
   expect_identical(round_trip(union, "any"), "any")
+  spliced <- trait_union(!!!list(trait_int(), trait_string(enum = "any")))
+  expect_identical(round_trip(spliced, 2L), 2L)
+  expect_identical(round_trip(spliced, "any"), "any")
 })
 
 test_that("arrays of one element stay arrays", {

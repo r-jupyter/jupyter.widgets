@@ -19,7 +19,8 @@ fixed(x)
 \arguments{
 \item{f}{A function.}
 
-\item{...}{Controls or abbreviations, named by argument of \code{f}.}
+\item{...}{<\code{\link[rlang:dyn-dots]{dynamic-dots}}> Controls or
+abbreviations, named by argument of \code{f}.}
 
 \item{.manual}{Whether to update only when a button is clicked.}
 

@@ -22,6 +22,16 @@ test_that("interact() displays a box of controls and an output", {
   expect_identical(outputs[[1]]$text, "[1] 20\n")
 })
 
+test_that("interact() splices controls", {
+  kernel <- hera::local_mock_kernel()
+  controls <- list(n = 3L, label = "a")
+  w <- interact(function(n, label) paste(label, n), !!!controls)
+
+  expect_named(w$controls, c("n", "label"))
+  outputs <- sent_outputs(kernel, w$output)
+  expect_identical(outputs[[1]]$text, '[1] "a 3"\n')
+})
+
 test_that("a control changed in the frontend runs the function again", {
   kernel <- hera::local_mock_kernel()
   w <- interactive_widget(function(n = 2L) {

@@ -26,7 +26,8 @@
 #' function prints, its messages, its plot, and its value.
 #'
 #' @param f A function.
-#' @param ... Controls or abbreviations, named by argument of `f`.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Controls or
+#'   abbreviations, named by argument of `f`.
 #' @param .manual Whether to update only when a button is clicked.
 #' @param .button The label of that button.
 #' @param x A value.
@@ -151,7 +152,11 @@ jupyter.widget.Interactive <- R6::R6Class(
       .call = caller_env()
     ) {
       private$.f <- rlang::as_function(f, call = .call)
-      abbreviations <- interact_abbreviations(private$.f, list(...), .call)
+      abbreviations <- interact_abbreviations(
+        private$.f,
+        rlang::list2(...),
+        .call
+      )
       private$.fixed <- Filter(
         function(x) inherits(x, "jupyter_widgets_fixed"),
         abbreviations

@@ -27,7 +27,8 @@
 #' @param class The class the widget must inherit from.
 #' @param naive Whether the date and time is naive: shown as it is,
 #'   without a time zone. Otherwise it is sent in UTC.
-#' @param ... Traits to choose from.
+#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> Traits to choose
+#'   from.
 #'
 #' @returns A trait, an object of class `jupyter_widget_trait`.
 #'
@@ -542,7 +543,7 @@ trait_union <- function(
   help = "",
   read_only = FALSE
 ) {
-  traits <- list(...)
+  traits <- rlang::list2(...)
   which_trait <- function(value) {
     for (trait in traits) {
       ok <- tryCatch(
