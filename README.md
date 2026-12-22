@@ -85,7 +85,18 @@ binding per trait. The base classes, `jupyter.widget.Widget` and
 [Jupyter widgets message protocol](https://github.com/jupyter-widgets/ipywidgets/blob/main/packages/schema/messages.md)
 through [hera](https://github.com/r-jupyter/hera)'s comms.
 
-Other packages can define widgets of their own, with frontend models of
+`anywidget()` makes a widget from a JavaScript module and the traits it
+shares with R, as [anywidget](https://anywidget.dev) does in Python. The
+module is a file, of a package for instance, or a string in a notebook:
+
+```r
+counter <- anywidget(esm = "counter.js", count = trait_int(0L))
+```
+
+[Your own widgets with anywidget](https://r-jupyter.github.io/jupyter.widgets/articles/anywidget.html)
+shows how to write one.
+
+Other packages can also define widgets with frontend models of
 their own, the way Python packages do with ipywidgets: a class that
 inherits from `jupyter.widget.DOMWidget` and lists its traits. See
 `?Widget`.
@@ -100,7 +111,8 @@ pak::pak("r-jupyter/jupyter.widgets")
 ```
 
 JupyterLab needs the widget manager of ipywidgets, the `jupyterlab_widgets`
-package, as for Python's widgets. jupyter.widgets is not one of the core
+package, as for Python's widgets, and `anywidget()` needs the `anywidget`
+package. jupyter.widgets is not one of the core
 packages of [jupyter](https://github.com/r-jupyter/jupyter): attach it when
 a notebook uses widgets.
 

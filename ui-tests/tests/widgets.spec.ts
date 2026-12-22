@@ -141,4 +141,22 @@ test('the widgets notebook', async ({ page, tmpPath }) => {
   const leftBox = await left.boundingBox();
   expect(topBox!.width).toBeGreaterThan(2 * leftBox!.width);
   expect(leftBox!.height).toBeGreaterThan(1.5 * topBox!.height);
+
+  // anywidget(): a JavaScript module of the notebook, its style, and a
+  // command that R answers.
+  const counter = await run(page, 'counter <- anywidget(');
+  const count = counter.locator('.r-counter');
+  await expect(count).toHaveText('count is 0');
+  await expect(count).toHaveCSS('background-color', 'rgb(39, 109, 195)');
+  await count.click();
+  await expect(count).toHaveText('count is 1');
+  await expect(counter.locator('.jp-OutputArea').first()).toContainText(
+    'R sees 1'
+  );
+  await run(page, 'counter$count <- 10');
+  await expect(count).toHaveText('count is 10');
+  await counter.getByRole('button', { name: 'Double it' }).click();
+  await expect(
+    counter.getByRole('button', { name: 'R says 20' })
+  ).toBeVisible();
 });

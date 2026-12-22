@@ -38,3 +38,7 @@
     the frontend, as traits of ipywidgets without `sync=True`.
   * What the callbacks of a widget print, display and raise shows in the
     output of the cell that shows the widget.
+  * `anywidget()` makes a widget from a JavaScript module and its traits, as
+    [anywidget](https://anywidget.dev) does in Python: a file of a package,
+    or a string in a notebook. `$reload()` reads the files again, and
+    `$on_command()` answers the module's `experimental.invoke()`.

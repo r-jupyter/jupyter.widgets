@@ -25,7 +25,9 @@ generated <- function() {
       "AppLayout",
       "TwoByTwoLayout",
       "GridspecLayout",
-      "OutputBase"
+      "OutputBase",
+      # Not generated: tested in test-anywidget.R
+      "AnyWidget"
     )
   )
   sort(sub("^jupyter[.]widget[.]", "", setdiff(classes, bases)))
