@@ -1,5 +1,7 @@
 # jupyter.widgets (development version)
 
+* jupyter.widgets needs R 4.6.0 or later, as hera and xeus-r do.
+
 * First version. It replaces jupyter.widgets.base and
   jupyter.widgets.controls:
 
