@@ -106,4 +106,4 @@ a notebook uses widgets.
 
 To try this checkout in JupyterLab, with xeus-r and the widget manager,
 without installing anything else: `pixi run preview`. See
-[preview/README.md](preview/README.md).
+[preview/README.md](https://github.com/r-jupyter/jupyter.widgets/blob/main/preview/README.md).
