@@ -42,3 +42,9 @@
     [anywidget](https://anywidget.dev) does in Python: a file of a package,
     or a string in a notebook. `$reload()` reads the files again, and
     `$on_command()` answers the module's `experimental.invoke()`.
+  * `Image()`, `Audio()` and `Video()` take a file or a URL, also when setting
+    `$value`, and find the format.
+  * `$focus()` and `$blur()`, as in ipywidgets.
+  * `DatetimePicker()`, `NaiveDatetimePicker()` and `TimePicker()` have the
+    names of ipywidgets. They were `Datetime()`, `NaiveDatetime()` and
+    `Time()`.

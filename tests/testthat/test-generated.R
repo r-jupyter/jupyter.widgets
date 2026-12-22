@@ -26,6 +26,7 @@ generated <- function() {
       "TwoByTwoLayout",
       "GridspecLayout",
       "OutputBase",
+      "Media",
       # Not generated: tested in test-anywidget.R
       "AnyWidget"
     )
@@ -61,8 +62,8 @@ test_that("each widget opens its comm in a kernel", {
     open <- kernel$sent(widget$comm)[[1]]
     expect_identical(open$type, "open", label = name)
     expect_identical(
-      open$data$state$`_model_name`,
-      paste0(name, "Model"),
+      widget_name(open$data$state$`_model_name`),
+      name,
       label = name
     )
   }

@@ -66,9 +66,9 @@ reference:
   - title: Dates, times and colours
     contents:
       - DatePicker
-      - Time
-      - Datetime
-      - NaiveDatetime
+      - TimePicker
+      - DatetimePicker
+      - NaiveDatetimePicker
       - ColorPicker
 
   - title: Lists of values
@@ -80,6 +80,7 @@ reference:
 
   - title: Media, files and gamepads
     contents:
+      - Media
       - Image
       - Audio
       - Video

@@ -37,6 +37,12 @@
 #' * `$on_close(handler)`: calls `handler()` when the widget is closed, by R
 #'   or by the frontend.
 #'
+#' Widgets that show in the notebook also have:
+#'
+#' * `$add_class(class)`, `$remove_class(class)`: adds or removes CSS classes.
+#' * `$focus()`, `$blur()`: gives the widget the keyboard focus where it
+#'   shows, or takes it away.
+#'
 #' @section Fields:
 #' * `$model_id`: the id of the widget's model, that of its comm. `NULL`
 #'   outside a kernel, where widgets have no frontend.
@@ -566,7 +572,9 @@ jupyter.widget.DOMWidget <- R6::R6Class(
     remove_class = function(class) {
       self$`_dom_classes` <- setdiff(self$`_dom_classes`, class)
       invisible(self)
-    }
+    },
+    focus = function() self$send(list(do = "focus")),
+    blur = function() self$send(list(do = "blur"))
   ),
 
   active = list(

@@ -223,3 +223,12 @@ test_that("callbacks run in a kernel that doesn't say its request", {
   frontend_click(kernel, button)
   expect_true(clicked)
 })
+
+test_that("$focus() and $blur() ask the frontend", {
+  kernel <- hera::local_mock_kernel()
+  text <- Text()
+  expect_identical(text$focus(), text)
+  expect_identical(last_sent(kernel, text)$data$content, list(do = "focus"))
+  text$blur()
+  expect_identical(last_sent(kernel, text)$data$content, list(do = "blur"))
+})
