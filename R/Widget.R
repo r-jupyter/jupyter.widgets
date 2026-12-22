@@ -246,6 +246,11 @@ jupyter.widget.Widget <- R6::R6Class(
     .held = NULL,
     .observers = NULL,
     .custom_handlers = NULL,
+    # The header of the request of the cell that shows the widget, or else
+    # that created it, where what its callbacks print, display and raise
+    # shows.
+    .cell = NULL,
+    .showing = FALSE,
     .close_handlers = NULL,
 
     # The traits of the class: those of its parent, with its own.
@@ -404,7 +409,38 @@ jupyter.widget.Widget <- R6::R6Class(
       )
     },
 
+    # Runs callbacks for a message of the frontend: their output shows with
+    # the widget, as no cell sent the message.
+    .callback = function(message, code) {
+      if (is.null(private$.cell)) {
+        return(force(code))
+      }
+      previous <- the$request
+      the$request <- message$header
+      on.exit(the$request <- previous)
+      hera::with_parent_header(private$.cell, code)
+    },
+
+    # The widget shows in the cell of a request, with those it contains.
+    .show_in = function(cell) {
+      # A widget may refer to one that contains it
+      if (private$.showing) {
+        return(invisible())
+      }
+      private$.showing <- TRUE
+      on.exit(private$.showing <- FALSE)
+      private$.cell <- cell
+      for (value in private$.state) {
+        for (child in if (is.list(value)) value else list(value)) {
+          if (inherits(child, "jupyter.widget.Widget")) {
+            child$.__enclos_env__$private$.show_in(cell)
+          }
+        }
+      }
+    },
+
     .open = function() {
+      private$.cell <- request_cell()
       private$.comm <- widget_comm_new(class(self)[[1]])
       if (is.null(private$.comm)) {
         return(invisible())
@@ -434,12 +470,14 @@ jupyter.widget.Widget <- R6::R6Class(
       data <- message$content$data
       switch(
         data$method %||% "",
-        update = private$.handle_update(data, message$buffers),
+        update = private$.handle_update(data, message$buffers, message),
         request_state = private$.sync(private$.synced()),
         custom = {
-          for (handler in private$.custom_handlers) {
-            handler(data$content, message$buffers)
-          }
+          private$.callback(message, {
+            for (handler in private$.custom_handlers) {
+              handler(data$content, message$buffers)
+            }
+          })
         }
       )
       invisible()
@@ -448,7 +486,7 @@ jupyter.widget.Widget <- R6::R6Class(
     # The frontend changed traits: they are echoed, as protocol 2.1
     # requires, then assigned and observers are notified. Invalid values are
     # sent back as they are in R.
-    .handle_update = function(data, buffers = list()) {
+    .handle_update = function(data, buffers = list(), message = NULL) {
       state <- json_insert_buffers(data$state, data$buffer_paths, buffers)
       values <- list()
       rejected <- character()
@@ -485,7 +523,7 @@ jupyter.widget.Widget <- R6::R6Class(
       }
       changes <- private$.assign(values, call = NULL)
       private$.sync(rejected)
-      private$.notify_all(changes)
+      private$.callback(message, private$.notify_all(changes))
     },
 
     .call_close_handlers = function() {

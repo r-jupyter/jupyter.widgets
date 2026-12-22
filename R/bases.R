@@ -159,10 +159,13 @@ jupyter.widget.OutputBase <- R6::R6Class(
     # here. Text, displays and comm messages reach it in the order R sends
     # them, so what comes before and after stays out.
     .route = function(code) {
+      # In a callback, the frontend's message rather than the widget's cell:
+      # the frontend always knows it, also after the page is reloaded.
+      request <- the$request %||% hera::parent_header()
       previous <- self$msg_id
-      private$.set_msg_id(hera::parent_header()$msg_id)
+      private$.set_msg_id(request$msg_id)
       on.exit(private$.set_msg_id(previous))
-      force(code)
+      hera::with_parent_header(request, code)
     },
 
     # Sent at once, even within $hold_sync(): the outputs follow.

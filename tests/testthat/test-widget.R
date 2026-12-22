@@ -176,3 +176,50 @@ test_that("widgets of other packages extend the classes, and open their own mode
   expect_identical(state$`_model_module`, "my-counter")
   expect_identical(state$count, 2L)
 })
+
+test_that("callbacks publish in the cell that shows the widget", {
+  kernel <- hera::local_mock_kernel()
+  as_cell <- function(id, code) {
+    hera::with_parent_header(
+      list(msg_id = id, msg_type = "execute_request"),
+      code
+    )
+  }
+  seen <- NULL
+  as_cell("created", {
+    button <- Button("Go")
+    slider <- IntSlider()
+    button$on_click(function() seen <<- hera::parent_header()$msg_id)
+    slider$observe("value", function(...) {
+      seen <<- hera::parent_header()$msg_id
+    })
+    other <- Button("Not shown")
+    other$on_click(function() seen <<- hera::parent_header()$msg_id)
+  })
+  as_cell("shown", hera::display(VBox(HBox(button), slider)))
+
+  frontend_click(kernel, button)
+  expect_identical(seen, "shown")
+  seen <- NULL
+  frontend_update(kernel, slider, value = 3L)
+  expect_identical(seen, "shown")
+  frontend_click(kernel, other)
+  expect_identical(seen, "created")
+
+  # Output widgets capture with the frontend's message, which it always knows
+  out <- Output()
+  button$on_click(function() out$capture(seen <<- out$msg_id))
+  frontend_click(kernel, button)
+  expect_match(seen, "^0msg")
+  expect_null(the$request)
+})
+
+test_that("callbacks run in a kernel that doesn't say its request", {
+  kernel <- local_kernel_without_capture()
+  button <- Button("Go")
+  clicked <- FALSE
+  button$on_click(function() clicked <<- TRUE)
+  hera::display(button)
+  frontend_click(kernel, button)
+  expect_true(clicked)
+})

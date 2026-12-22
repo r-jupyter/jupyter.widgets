@@ -14,6 +14,7 @@ mime_bundle.jupyter.widget.DOMWidget <- function(
   data <- namedlist()
   view <- "application/vnd.jupyter.widget-view+json"
   if (view %in% mimetypes && !is.null(x$model_id)) {
+    x$.__enclos_env__$private$.show_in(request_cell())
     data[[view]] <- list(
       version_major = 2L,
       version_minor = 1L,

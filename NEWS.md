@@ -36,3 +36,5 @@
     nothing more.
   * `trait_local()` makes traits of the R object only, never synced with
     the frontend, as traits of ipywidgets without `sync=True`.
+  * What the callbacks of a widget print, display and raise shows in the
+    output of the cell that shows the widget.
