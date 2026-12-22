@@ -60,6 +60,14 @@ and out of testthat and `R CMD check`. It runs locally and in CI
 notebook, checked in `preview/check.py` and `ui-tests/tests/widgets.spec.ts`,
 which find cells by how their source starts. See `preview/README.md`.
 
+## Website
+
+https://r-jupyter.github.io/jupyter.widgets/ is built by `pkgdown.yaml`,
+with the theme of
+[jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown). A new help
+topic, generated ones included, goes in the reference of `_pkgdown.yml`:
+`pkgdown::check_pkgdown()` fails otherwise.
+
 ## Invariants
 
 - The comm target `jupyter.widget`, the control comm

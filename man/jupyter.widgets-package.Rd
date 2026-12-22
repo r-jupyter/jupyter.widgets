@@ -6,11 +6,14 @@
 \alias{jupyter.widgets-package}
 \title{jupyter.widgets: 'Jupyter' Widgets for R}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 Interactive 'Jupyter' widgets, such as sliders, buttons and text boxes, for R in 'Jupyter' notebooks run by the 'xeus-r' kernel. The widgets of 'ipywidgets' are R6 classes that hold the comm of the widget's model and keep its traits in sync with the frontend. Their classes are generated from the widget model specification of 'ipywidgets', and other packages can define widgets of their own.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://r-jupyter.github.io/jupyter.widgets/}
   \item \url{https://github.com/r-jupyter/jupyter.widgets}
   \item Report bugs at \url{https://github.com/r-jupyter/jupyter.widgets/issues}
 }

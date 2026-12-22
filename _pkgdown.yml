@@ -1,0 +1,125 @@
+url: https://r-jupyter.github.io/jupyter.widgets/
+
+# The look, the navigation bar and the footer of every r-jupyter site:
+# https://github.com/r-jupyter/jupyter.pkgdown
+template:
+  package: jupyter.pkgdown
+  bootstrap: 5
+
+reference:
+  - title: Interact
+    desc: Controls for the arguments of a function, made from their values.
+    contents:
+      - interact
+      - interactive_output
+
+  - title: Numbers
+    contents:
+      - IntSlider
+      - FloatSlider
+      - FloatLogSlider
+      - IntRangeSlider
+      - FloatRangeSlider
+      - IntText
+      - FloatText
+      - BoundedIntText
+      - BoundedFloatText
+      - IntProgress
+      - FloatProgress
+      - Play
+
+  - title: Text
+    contents:
+      - Text
+      - Textarea
+      - Password
+      - Combobox
+      - Label
+      - HTML
+      - HTMLMath
+
+  - title: Booleans
+    contents:
+      - Checkbox
+      - ToggleButton
+      - Valid
+
+  - title: Selections
+    desc: Widgets that choose among options, whose values stay in R.
+    contents:
+      - Selection
+      - Dropdown
+      - RadioButtons
+      - Select
+      - SelectMultiple
+      - SelectionSlider
+      - SelectionRangeSlider
+      - ToggleButtons
+
+  - title: Buttons and outputs
+    contents:
+      - ButtonBase
+      - Button
+      - OutputBase
+      - Output
+
+  - title: Dates, times and colours
+    contents:
+      - DatePicker
+      - Time
+      - Datetime
+      - NaiveDatetime
+      - ColorPicker
+
+  - title: Lists of values
+    contents:
+      - TagsInput
+      - ColorsInput
+      - IntsInput
+      - FloatsInput
+
+  - title: Media, files and gamepads
+    contents:
+      - Image
+      - Audio
+      - Video
+      - FileUpload
+      - Controller
+      - ControllerAxis
+      - ControllerButton
+
+  - title: Containers and layouts
+    desc: Widgets that place other widgets.
+    contents:
+      - Box
+      - HBox
+      - VBox
+      - GridBox
+      - Accordion
+      - Tab
+      - Stack
+      - AppLayout
+
+  - title: Links
+    desc: Keep traits of widgets in sync, through R or in the frontend.
+    contents:
+      - link
+      - jslink
+      - Link
+      - DirectionalLink
+
+  - title: Layout and styles
+    desc: The size, position and look of widgets.
+    contents:
+      - Layout
+      - ends_with("Style")
+
+  - title: Widgets, and widgets of your own
+    desc: >
+      What all widgets share, and the traits that define new ones.
+    contents:
+      - Widget
+      - widgets
+      - traits
+      - trait_local
+      - traits_extend
