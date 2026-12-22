@@ -176,7 +176,17 @@ test_that("$capture() publishes each page of plots, and restores the device", {
 
   # No plot, no output
   out$capture(invisible())
+  out$capture({
+    graphics::par(mar = c(1, 1, 1, 1))
+    graphics::layout(matrix(1:2, 1))
+    grDevices::palette("R3")
+    grDevices::palette("default")
+  })
   expect_length(kernel$outputs(), 4)
+
+  # Without plot.new()
+  out$capture(grid::grid.rect())
+  expect_length(kernel$outputs(), 5)
 
   expect_identical(grDevices::dev.list(), devices)
   expect_identical(getHook("before.plot.new"), hooks)

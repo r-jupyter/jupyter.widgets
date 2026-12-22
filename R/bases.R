@@ -226,22 +226,19 @@ local_plots <- function(frame = parent.frame()) {
       return(invisible())
     }
     plot <- grDevices::recordPlot()
-    if (!length(plot[[1]]) || identical(plot[[1]], published)) {
+    if (!draws(plot) || identical(plot[[1]], published)) {
       return(invisible())
     }
     published <<- plot[[1]]
-    png <- plot_png(plot, size)
-    if (!is.null(png)) {
-      hera::display_data(
-        data = list(
-          "image/png" = png,
-          "text/plain" = "<plot>"
-        ),
-        metadata = list(
-          "image/png" = list(width = size$width * 96, height = size$height * 96)
-        )
+    hera::display_data(
+      data = list(
+        "image/png" = plot_png(plot, size),
+        "text/plain" = "<plot>"
+      ),
+      metadata = list(
+        "image/png" = list(width = size$width * 96, height = size$height * 96)
       )
-    }
+    )
   }
   # Only when the next plot starts a page: not between the panels of
   # par(mfrow =) or layout().
@@ -291,8 +288,21 @@ plot_size <- function() {
   )
 }
 
-# A recorded plot as a PNG, in base64, or NULL if it draws no page: par()
-# alone is recorded too.
+# Whether a recorded plot draws: par(), layout() and palette() alone are
+# recorded too, and Windows makes a blank page of them.
+draws <- function(plot) {
+  settings <- c("C_par", "C_layout", "palette", "palette2")
+  for (entry in plot[[1]]) {
+    # The routine for graphics, and a function or a call for some of grid
+    routine <- entry[[2]][[1]]
+    if (!is.list(routine) || !routine$name %in% settings) {
+      return(TRUE)
+    }
+  }
+  FALSE
+}
+
+# A recorded plot as a PNG, in base64.
 plot_png <- function(plot, size) {
   file <- tempfile(fileext = ".png")
   on.exit(unlink(file))
@@ -310,9 +320,6 @@ plot_png <- function(plot, size) {
       grDevices::dev.set(device)
     }
   )
-  if (!file.exists(file)) {
-    return(NULL)
-  }
   jsonlite::base64_enc(readBin(file, "raw", file.size(file)))
 }
 

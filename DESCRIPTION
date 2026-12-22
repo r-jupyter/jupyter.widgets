@@ -29,6 +29,7 @@ Imports:
     utils,
     withr
 Suggests:
+    grid,
     testthat (>= 3.0.0)
 Remotes:
     r-jupyter/hera
