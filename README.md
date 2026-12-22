@@ -93,6 +93,9 @@ module is a file, of a package for instance, or a string in a notebook:
 counter <- anywidget(esm = "counter.js", count = trait_int(0L))
 ```
 
+[Your own widgets with anywidget](https://r-jupyter.github.io/jupyter.widgets/articles/anywidget.html)
+shows how to write one.
+
 Other packages can also define widgets with frontend models of
 their own, the way Python packages do with ipywidgets: a class that
 inherits from `jupyter.widget.DOMWidget` and lists its traits. See

@@ -30,7 +30,10 @@
 #' export default { render };
 #' ```
 #'
-#' See [anywidget's documentation](https://anywidget.dev/en/afm/) for the rest.
+#' The article
+#' [Your own widgets with anywidget](https://r-jupyter.github.io/jupyter.widgets/articles/anywidget.html)
+#' writes one step by step. See
+#' [anywidget's documentation](https://anywidget.dev/en/afm/) for the rest.
 #'
 #' @section In a package:
 #' Put the module in `inst/`, and write a function for the widget:

@@ -1,0 +1,363 @@
+---
+title: "Your own widgets with anywidget"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+When no widget does what you need, write one: a JavaScript function that draws it,
+and the values it shares with R. `anywidget()` makes a widget of them, without a
+JupyterLab extension to build. It brings [anywidget](https://anywidget.dev), made
+for Python, to R, and widgets are written the same way for both.
+
+This article starts with a button that counts, then writes a scatterplot whose
+points you select with the mouse, to get their rows in R.
+
+## Install anywidget
+
+anywidget has a JupyterLab extension, the same for all the widgets made with it. It
+comes with its Python package. Install it where JupyterLab is, then reload the page:
+
+```bash
+pip install anywidget
+```
+
+## A first widget
+
+A widget is a JavaScript module that exports a `render()` function. Save this one as
+`counter.js`, next to your notebook:
+
+```js
+function render({ model, el }) {
+  const button = document.createElement("button");
+  const update = () => {
+    button.textContent = `count is ${model.get("count")}`;
+  };
+
+  button.addEventListener("click", () => {
+    model.set("count", model.get("count") + 1);
+    model.save_changes();
+  });
+  model.on("change:count", update);
+
+  update();
+  el.append(button);
+}
+
+export default { render };
+```
+
+`render()` receives two things:
+
+- **`el`** is the element of the page to fill. It is empty at first.
+- **`model`** holds the values shared with R, called *traits*. `get()` reads one, and
+  `set()` changes it. `save_changes()` sends the changes to R, and `on()` runs a
+  function when a trait changes, whether the page or R changed it.
+
+In R, give the module and its traits to `anywidget()`:
+
+```{r counter}
+library(jupyter.widgets)
+
+counter <- anywidget("counter.js", count = trait_int(0L))
+counter
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/counter-light.png",
+  dark = "figures/counter-dark.png",
+  alt = "A notebook cell that makes the counter, with a button below it that says: count is 3"
+)
+```
+
+Click the button, and read the count in another cell:
+
+```{r counter-get}
+counter$count
+```
+
+Set it from R, and the button follows:
+
+```{r counter-set}
+counter$count <- 10
+```
+
+To run R code at each click, observe the trait. What the code prints shows below the
+widget:
+
+```{r counter-observe}
+counter$observe("count", function(new, ...) {
+  cat("The count is now", new, "\n")
+})
+```
+
+## Traits
+
+Each trait has a type, which checks its values: `counter$count <- "ten"` is an error.
+
+| R | Python's traitlets | In JavaScript |
+| --- | --- | --- |
+| `trait_int(0L)` | `Int(0)` | a number |
+| `trait_float(0)` | `Float(0.0)` | a number |
+| `trait_bool(FALSE)` | `Bool(False)` | `true` or `false` |
+| `trait_string("")` | `Unicode("")` | a string |
+| `trait_array(1:3)` | `List([1, 2, 3])` | an array |
+| `trait_any()` | `Any()` | any JSON value |
+
+A value that isn't a trait makes one that accepts anything: `anywidget("counter.js",
+count = 0L)` works too, without the checks. See `?traits` for the other types.
+
+## Data from R: a scatterplot
+
+A data frame reaches JavaScript as an array of rows, each an object with a value for
+each column. This module, `scatter.js`, draws them with [D3](https://d3js.org), which
+it imports from the web:
+
+```js
+import * as d3 from "https://esm.sh/d3@7";
+
+function render({ model, el }) {
+  const width = 480;
+  const height = 300;
+  const margin = 30;
+  const points = model.get("points");
+
+  const x = d3
+    .scaleLinear(d3.extent(points, (d) => d.x), [margin, width - margin])
+    .nice();
+  const y = d3
+    .scaleLinear(d3.extent(points, (d) => d.y), [height - margin, margin])
+    .nice();
+
+  const svg = d3
+    .select(el)
+    .append("svg")
+    .attr("class", "scatter")
+    .attr("width", width)
+    .attr("height", height);
+  svg
+    .append("g")
+    .attr("transform", `translate(0, ${height - margin})`)
+    .call(d3.axisBottom(x));
+  svg
+    .append("g")
+    .attr("transform", `translate(${margin}, 0)`)
+    .call(d3.axisLeft(y));
+
+  const dots = svg
+    .append("g")
+    .selectAll("circle")
+    .data(points)
+    .join("circle")
+    .attr("cx", (d) => x(d.x))
+    .attr("cy", (d) => y(d.y))
+    .attr("r", 4);
+
+  // Selected rows, counted from 1 as in R.
+  const highlight = () => {
+    const selected = new Set(model.get("selected"));
+    dots.classed("selected", (d, i) => selected.has(i + 1));
+  };
+  model.on("change:selected", highlight);
+  highlight();
+
+  const brush = d3.brush().on("end", ({ selection }) => {
+    const rows = [];
+    if (selection) {
+      const [[left, top], [right, bottom]] = selection;
+      points.forEach((d, i) => {
+        const inside =
+          left <= x(d.x) && x(d.x) <= right && top <= y(d.y) && y(d.y) <= bottom;
+        if (inside) rows.push(i + 1);
+      });
+    }
+    model.set("selected", rows);
+    model.save_changes();
+  });
+  svg.append("g").call(brush);
+}
+
+export default { render };
+```
+
+Its style, in `scatter.css`, uses the colours of JupyterLab's theme, so that the plot
+is readable in light and dark:
+
+```css
+.scatter {
+  color: var(--jp-ui-font-color1);
+}
+.scatter circle {
+  fill: var(--jp-ui-font-color3);
+}
+.scatter circle.selected {
+  fill: var(--jp-brand-color1);
+}
+```
+
+A function makes the widget from a data frame:
+
+```{r scatter}
+scatter <- function(data, x, y) {
+  anywidget(
+    "scatter.js",
+    css = "scatter.css",
+    points = trait_any(data.frame(x = data[[x]], y = data[[y]])),
+    selected = trait_array(integer(), items = trait_int())
+  )
+}
+
+cars <- scatter(mtcars, "wt", "mpg")
+cars
+```
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/scatter-light.png",
+  dark = "figures/scatter-dark.png",
+  alt = "A scatterplot below a cell, with a rectangle drawn over some of its points, which are highlighted, and the cell below that shows the rows of these points"
+)
+```
+
+Draw a rectangle over some points, and get their rows:
+
+```{r scatter-get}
+mtcars[cars$selected, c("wt", "mpg", "cyl")]
+```
+
+It works the other way too. This highlights the cars with 8 cylinders:
+
+```{r scatter-set}
+cars$selected <- which(mtcars$cyl == 8)
+```
+
+## Asking R
+
+A widget can also call an R function and wait for its answer. Here, R fits a line to
+the selected points, and the plot draws it. Add this to `scatter.js`, at the end of
+`render()`:
+
+```js
+  const line = svg.append("line").attr("stroke", "currentColor");
+  model.on("change:selected", async () => {
+    const rows = model.get("selected");
+    if (rows.length < 2) return;
+    const [fit] = await experimental.invoke("fit", { rows });
+    const [from, to] = x.domain();
+    line
+      .attr("x1", x(from))
+      .attr("y1", y(fit.intercept + fit.slope * from))
+      .attr("x2", x(to))
+      .attr("y2", y(fit.intercept + fit.slope * to));
+  });
+```
+
+and take `experimental` in the arguments of `render()`:
+
+```js
+function render({ model, el, experimental }) {
+```
+
+In R, `$on_command()` gives the answer. Its handler receives what the widget sent:
+
+```{r command}
+cars$on_command("fit", function(message, buffers) {
+  fit <- lm(mpg ~ wt, data = mtcars[message$rows, ])
+  list(intercept = coef(fit)[[1]], slope = coef(fit)[[2]])
+})
+```
+
+Then read the changed file again. The plot is drawn anew where it is, with the same
+points selected:
+
+```{r reload}
+cars$reload()
+```
+
+Draw another rectangle, and the line follows:
+
+```{r, echo = FALSE, eval = TRUE}
+jupyter.pkgdown::jupyterlab_screenshot(
+  "figures/fit-light.png",
+  dark = "figures/fit-dark.png",
+  alt = "The scatterplot with more points selected, and a line that goes through them"
+)
+```
+
+`invoke()` waits 3 seconds for the answer, and longer with its `signal` option:
+`invoke("fit", { rows }, { signal: AbortSignal.timeout(10000) })`. As its name says,
+anywidget may still change it.
+
+## While you write a widget
+
+- **`$reload()`** is the quick way to try a change to the files: no need to run the
+  cell again, nor to restart the kernel.
+- **Errors of `render()`** are in the browser's console, and leave the output empty.
+- **Short modules** can stay in the notebook, as a string in place of the file. R's raw
+  strings, `r"---( ... )---"`, leave quotes and backslashes alone.
+
+## In a package
+
+A package shares a widget as a function. Put the module and its style in `inst/`, and
+find them with `system.file()`:
+
+```
+mypackage/
+├── DESCRIPTION
+├── R/
+│   └── scatter.R
+└── inst/
+    ├── scatter.css
+    └── scatter.js
+```
+
+```{r package}
+#' @export
+scatter <- function(data, x, y) {
+  jupyter.widgets::anywidget(
+    system.file("scatter.js", package = "mypackage"),
+    css = system.file("scatter.css", package = "mypackage"),
+    points = jupyter.widgets::trait_any(
+      data.frame(x = data[[x]], y = data[[y]])
+    ),
+    selected = jupyter.widgets::trait_array(
+      integer(),
+      items = jupyter.widgets::trait_int()
+    )
+  )
+}
+```
+
+`DESCRIPTION` imports jupyter.widgets, which is on GitHub:
+
+```
+Imports:
+    jupyter.widgets
+Remotes:
+    r-jupyter/hera,
+    r-jupyter/jupyter.widgets
+```
+
+Those who use the package need anywidget's extension too: say so in its README.
+
+## Widgets written for Python
+
+The module of a Python widget works as it is, if its license lets you use it. Take its
+JavaScript and CSS files, often in the package's `static` folder, and declare in R the
+traits that its Python class has, with the same names. The table above gives the types.
+
+What the Python class does in Python, such as computing one trait from another, is to
+write again in R, for instance with `$observe()`.
+
+A module that shows other widgets inside its own, with anywidget's `host`, doesn't work
+from R yet.
+
+## When nothing shows
+
+- **The cell shows "Click to show javascript error":** click it. anywidget's extension
+  isn't installed where JupyterLab is, or the page wasn't reloaded since, or the module
+  has a syntax error.
+- **The output is empty:** `render()` failed. The error is in the browser's console.
+- **A trait doesn't reach R:** call `model.save_changes()` after `model.set()`.

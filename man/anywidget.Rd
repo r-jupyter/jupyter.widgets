@@ -52,7 +52,10 @@ to fill:
 export default \{ render \};
 }\if{html}{\out{</div>}}
 
-See \href{https://anywidget.dev/en/afm/}{anywidget's documentation} for the rest.
+The article
+\href{https://r-jupyter.github.io/jupyter.widgets/articles/anywidget.html}{Your own widgets with anywidget}
+writes one step by step. See
+\href{https://anywidget.dev/en/afm/}{anywidget's documentation} for the rest.
 }
 
 \section{In a package}{

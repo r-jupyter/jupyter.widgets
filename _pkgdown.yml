@@ -125,3 +125,9 @@ reference:
       - traits
       - trait_local
       - traits_extend
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - articles/anywidget
