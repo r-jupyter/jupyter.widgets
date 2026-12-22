@@ -70,6 +70,18 @@ test('the widgets notebook', async ({ page, tmpPath }) => {
     'Clicked 2 times'
   );
 
+  // Output$capture(): the page routes the outputs to the widget.
+  const output = (await run(page, 'out <- Output()')).locator('.widget-output');
+  const capturing = await run(page, 'cat("before');
+  await expect(output).toContainText('one');
+  await expect(output.locator('img')).toHaveCount(2);
+  await expect(output).toContainText('Warning: careful');
+  await expect(output).not.toContainText('before');
+  await expect(output).not.toContainText('after');
+  await expect(capturing.locator('.jp-OutputArea-output')).toHaveText(
+    /^\s*before\s+after\s*$/
+  );
+
   // interact(): a plot, drawn again by R when a control changes.
   const interact = await run(page, 'interact(');
   const plot = interact.locator('.widget-output img');

@@ -23,7 +23,9 @@
     show its result.
   * `link()` and `dlink()` link traits through R, with a transformation.
   * `Output$capture()` shows what code prints, its messages, warnings and
-    errors, and its plot, as a cell does.
+    errors, and its plots, as a cell does. In a kernel with the
+    `parent_header` capability, the frontend captures them, as with
+    ipywidgets: they show while the code runs.
   * Containers (`VBox()`, `HBox()`, `Box()`, `GridBox()`, `Tab()`,
     `Accordion()`, `Stack()`) take their children in `...`, by position,
     with rlang's splicing: `VBox(a, b)`, `VBox(!!!widgets)`. Their other

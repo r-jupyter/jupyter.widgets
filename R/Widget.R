@@ -471,12 +471,17 @@ jupyter.widget.Widget <- R6::R6Class(
       if (length(values) && isTRUE(getOption("jupyter.widgets.echo", TRUE))) {
         echo <- namedlist()
         for (name in names(values)) {
+          if (isFALSE(private$.traits[[name]]$echo)) {
+            next
+          }
           echo[name] <- list(trait_to_json(
             private$.traits[[name]],
             values[[name]]
           ))
         }
-        private$.send_state(echo, method = "echo_update")
+        if (length(echo)) {
+          private$.send_state(echo, method = "echo_update")
+        }
       }
       changes <- private$.assign(values, call = NULL)
       private$.sync(rejected)

@@ -111,6 +111,25 @@ check(
     "dlink() converts 20 \u00b0C to 68 \u00b0F",
 )
 
+# $capture(): the frontend, here nbclient, routes the outputs to the widget.
+captured = next(
+    (
+        m["state"]["outputs"]
+        for m in output_models
+        if any("one\n" in o.get("text", "") for o in m.get("state", {}).get("outputs", []))
+    ),
+    [],
+)
+check(
+    [o["output_type"] for o in captured]
+    == ["stream", "display_data", "display_data", "stream", "display_data"],
+    "$capture() shows text, a plot, a table, conditions, then the last plot",
+)
+check(
+    text('cat("before').split() == ["before", "after"],
+    "what is outside $capture() stays in the cell",
+)
+
 # Layout templates are grids of their layouts' CSS: the sidebar set in R
 # changed the areas of the AppLayout.
 layouts = [m["state"] for m in models if m.get("model_name") == "LayoutModel"]

@@ -47,3 +47,13 @@ sent_outputs <- function(kernel, output) {
 displayed <- function(kernel) {
   lapply(kernel$outputs(), function(output) output$data)
 }
+
+# A kernel that doesn't say which request it handles, so that R captures the
+# outputs of Output widgets rather than the frontend.
+local_kernel_without_capture <- function(frame = parent.frame()) {
+  capabilities <- hera::xeusr_capabilities()$capability
+  hera::local_mock_kernel(
+    capabilities = setdiff(capabilities, "parent_header"),
+    .local_envir = frame
+  )
+}
