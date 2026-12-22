@@ -74,5 +74,5 @@ which find cells by how their source starts. See `preview/README.md`.
   through hera's exported functions. Tests use `hera::local_mock_kernel()`.
 - Comm targets are registered with the first widget of each comm manager,
   not in `.onLoad()`.
-- `R (>= 4.5.0)` in DESCRIPTION and the oldest R in
+- `R (>= 4.6.0)` in DESCRIPTION and the oldest R in
   `.github/workflows/R-CMD-check.yaml` change together.
