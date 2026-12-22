@@ -142,6 +142,14 @@ test('the widgets notebook', async ({ page, tmpPath }) => {
   expect(topBox!.width).toBeGreaterThan(2 * leftBox!.width);
   expect(leftBox!.height).toBeGreaterThan(1.5 * topBox!.height);
 
+  // Image(): the browser shows an SVG file only with its format.
+  const picture = (await run(page, 'circle <- tempfile(')).locator('img');
+  await expect(picture).toHaveJSProperty('naturalWidth', 80);
+
+  const name = await run(page, 'name <- Text(');
+  await run(page, 'name$focus()');
+  await expect(name.locator('.widget-text input')).toBeFocused();
+
   // anywidget(): a JavaScript module of the notebook, its style, and a
   // command that R answers.
   const counter = await run(page, 'counter <- anywidget(');

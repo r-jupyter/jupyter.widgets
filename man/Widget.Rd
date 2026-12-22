@@ -51,6 +51,13 @@ traits at the end, in one message.
 \item \verb{$on_close(handler)}: calls \code{handler()} when the widget is closed, by R
 or by the frontend.
 }
+
+Widgets that show in the notebook also have:
+\itemize{
+\item \verb{$add_class(class)}, \verb{$remove_class(class)}: adds or removes CSS classes.
+\item \verb{$focus()}, \verb{$blur()}: gives the widget the keyboard focus where it
+shows, or takes it away.
+}
 }
 
 \section{Fields}{

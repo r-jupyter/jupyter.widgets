@@ -57,3 +57,9 @@ local_kernel_without_capture <- function(frame = parent.frame()) {
     .local_envir = frame
   )
 }
+
+# The function of a model: its name without "Model", but for the date and time
+# pickers, named as in ipywidgets.
+widget_name <- function(model) {
+  sub("(Datetime|^Time)$", "\\1Picker", sub("Model$", "", model))
+}

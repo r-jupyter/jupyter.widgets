@@ -7,9 +7,9 @@
 \usage{
 Audio(
   value = raw(),
+  format = NULL,
   autoplay = TRUE,
   controls = TRUE,
-  format = "mp3",
   loop = TRUE,
   layout = NULL,
   tabbable = NULL,
@@ -18,13 +18,16 @@ Audio(
 )
 }
 \arguments{
-\item{value}{The media data as a memory view of bytes.}
+\item{value}{The path of a file, a URL, or a raw vector.}
+
+\item{format}{The format of the media, the second part of its MIME type,
+such as \code{"png"} or \code{"mpeg"}, or \code{"url"}. By default, it is that of the
+file's extension, and otherwise \code{"png"} for images, \code{"mp3"} for audio and
+\code{"mp4"} for videos.}
 
 \item{autoplay}{When true, the audio starts when it's displayed}
 
 \item{controls}{Specifies that audio controls should be displayed (such as a play/pause button etc)}
-
-\item{format}{The format of the audio.}
 
 \item{loop}{When true, the audio will start from the beginning after finishing}
 

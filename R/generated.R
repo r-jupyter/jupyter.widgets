@@ -322,23 +322,22 @@ jupyter.widget.Accordion <- R6::R6Class(
 #' Each argument is a trait of the widget, and an active binding:
 #' see [Widget].
 #'
-#' @param value The media data as a memory view of bytes.
 #' @param autoplay When true, the audio starts when it's displayed
 #' @param controls Specifies that audio controls should be displayed (such as a play/pause button etc)
-#' @param format The format of the audio.
 #' @param loop When true, the audio will start from the beginning after finishing
 #' @param layout A [Layout()] widget, for the layout of the widget.
 #' @param tabbable Is widget tabbable?
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
+#' @inheritParams Media
 #'
 #' @returns A `jupyter.widget.Audio` widget.
 #' @export
 Audio <- function(
   value = raw(),
+  format = NULL,
   autoplay = TRUE,
   controls = TRUE,
-  format = "mp3",
   loop = TRUE,
   layout = NULL,
   tabbable = NULL,
@@ -347,9 +346,9 @@ Audio <- function(
 ) {
   jupyter.widget.Audio$new(
     value = value,
+    format = format,
     autoplay = autoplay,
     controls = controls,
-    format = format,
     loop = loop,
     layout = layout,
     tabbable = tabbable,
@@ -365,7 +364,7 @@ Audio <- function(
 #' @export
 jupyter.widget.Audio <- R6::R6Class(
   "jupyter.widget.Audio",
-  inherit = jupyter.widget.DOMWidget,
+  inherit = jupyter.widget.Media,
   cloneable = FALSE,
   active = list(
     autoplay = function(value) private$.binding("autoplay", value),
@@ -1549,9 +1548,9 @@ jupyter.widget.DatePicker <- R6::R6Class(
   )
 )
 
-# Datetime ------------------------------------------------------------------
+# DatetimePicker ------------------------------------------------------------
 
-#' Datetime widget
+#' DatetimePicker widget
 #'
 #' Creates a widget of the `DatetimeModel` model of `@jupyter-widgets/controls` 2.0.0, shown by its `DatetimeView` view.
 #' Each argument is a trait of the widget, and an active binding:
@@ -1569,9 +1568,9 @@ jupyter.widget.DatePicker <- R6::R6Class(
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
 #'
-#' @returns A `jupyter.widget.Datetime` widget.
+#' @returns A `jupyter.widget.DatetimePicker` widget.
 #' @export
-Datetime <- function(
+DatetimePicker <- function(
   value = NULL,
   min = NULL,
   max = NULL,
@@ -1584,7 +1583,7 @@ Datetime <- function(
   tooltip = NULL,
   ...
 ) {
-  jupyter.widget.Datetime$new(
+  jupyter.widget.DatetimePicker$new(
     value = value,
     min = min,
     max = max,
@@ -1600,12 +1599,12 @@ Datetime <- function(
   )
 }
 
-#' @rdname Datetime
+#' @rdname DatetimePicker
 #' @format NULL
 #' @usage NULL
 #' @export
-jupyter.widget.Datetime <- R6::R6Class(
-  "jupyter.widget.Datetime",
+jupyter.widget.DatetimePicker <- R6::R6Class(
+  "jupyter.widget.DatetimePicker",
   inherit = jupyter.widget.DOMWidget,
   cloneable = FALSE,
   active = list(
@@ -3025,20 +3024,19 @@ jupyter.widget.HTMLStyle <- R6::R6Class(
 #' Each argument is a trait of the widget, and an active binding:
 #' see [Widget].
 #'
-#' @param value The media data as a memory view of bytes.
-#' @param format The format of the image.
 #' @param height Height of the image in pixels. Use layout.height for styling the widget.
 #' @param width Width of the image in pixels. Use layout.width for styling the widget.
 #' @param layout A [Layout()] widget, for the layout of the widget.
 #' @param tabbable Is widget tabbable?
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
+#' @inheritParams Media
 #'
 #' @returns A `jupyter.widget.Image` widget.
 #' @export
 Image <- function(
   value = raw(),
-  format = "png",
+  format = NULL,
   height = "",
   width = "",
   layout = NULL,
@@ -3065,7 +3063,7 @@ Image <- function(
 #' @export
 jupyter.widget.Image <- R6::R6Class(
   "jupyter.widget.Image",
-  inherit = jupyter.widget.DOMWidget,
+  inherit = jupyter.widget.Media,
   cloneable = FALSE,
   active = list(
     format = function(value) private$.binding("format", value),
@@ -3854,9 +3852,9 @@ jupyter.widget.Link <- R6::R6Class(
   )
 )
 
-# NaiveDatetime -------------------------------------------------------------
+# NaiveDatetimePicker -------------------------------------------------------
 
-#' NaiveDatetime widget
+#' NaiveDatetimePicker widget
 #'
 #' Creates a widget of the `NaiveDatetimeModel` model of `@jupyter-widgets/controls` 2.0.0, shown by its `DatetimeView` view.
 #' Each argument is a trait of the widget, and an active binding:
@@ -3874,9 +3872,9 @@ jupyter.widget.Link <- R6::R6Class(
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
 #'
-#' @returns A `jupyter.widget.NaiveDatetime` widget.
+#' @returns A `jupyter.widget.NaiveDatetimePicker` widget.
 #' @export
-NaiveDatetime <- function(
+NaiveDatetimePicker <- function(
   value = NULL,
   min = NULL,
   max = NULL,
@@ -3889,7 +3887,7 @@ NaiveDatetime <- function(
   tooltip = NULL,
   ...
 ) {
-  jupyter.widget.NaiveDatetime$new(
+  jupyter.widget.NaiveDatetimePicker$new(
     value = value,
     min = min,
     max = max,
@@ -3905,12 +3903,12 @@ NaiveDatetime <- function(
   )
 }
 
-#' @rdname NaiveDatetime
+#' @rdname NaiveDatetimePicker
 #' @format NULL
 #' @usage NULL
 #' @export
-jupyter.widget.NaiveDatetime <- R6::R6Class(
-  "jupyter.widget.NaiveDatetime",
+jupyter.widget.NaiveDatetimePicker <- R6::R6Class(
+  "jupyter.widget.NaiveDatetimePicker",
   inherit = jupyter.widget.DOMWidget,
   cloneable = FALSE,
   active = list(
@@ -5248,9 +5246,9 @@ jupyter.widget.Textarea <- R6::R6Class(
   )
 )
 
-# Time ----------------------------------------------------------------------
+# TimePicker ----------------------------------------------------------------
 
-#' Time widget
+#' TimePicker widget
 #'
 #' Creates a widget of the `TimeModel` model of `@jupyter-widgets/controls` 2.0.0, shown by its `TimeView` view.
 #' Each argument is a trait of the widget, and an active binding:
@@ -5269,9 +5267,9 @@ jupyter.widget.Textarea <- R6::R6Class(
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
 #'
-#' @returns A `jupyter.widget.Time` widget.
+#' @returns A `jupyter.widget.TimePicker` widget.
 #' @export
-Time <- function(
+TimePicker <- function(
   value = NULL,
   min = NULL,
   max = NULL,
@@ -5285,7 +5283,7 @@ Time <- function(
   tooltip = NULL,
   ...
 ) {
-  jupyter.widget.Time$new(
+  jupyter.widget.TimePicker$new(
     value = value,
     min = min,
     max = max,
@@ -5302,12 +5300,12 @@ Time <- function(
   )
 }
 
-#' @rdname Time
+#' @rdname TimePicker
 #' @format NULL
 #' @usage NULL
 #' @export
-jupyter.widget.Time <- R6::R6Class(
-  "jupyter.widget.Time",
+jupyter.widget.TimePicker <- R6::R6Class(
+  "jupyter.widget.TimePicker",
   inherit = jupyter.widget.DOMWidget,
   cloneable = FALSE,
   active = list(
@@ -5839,10 +5837,8 @@ jupyter.widget.Valid <- R6::R6Class(
 #' Each argument is a trait of the widget, and an active binding:
 #' see [Widget].
 #'
-#' @param value The media data as a memory view of bytes.
 #' @param autoplay When true, the video starts when it's displayed
 #' @param controls Specifies that video controls should be displayed (such as a play/pause button etc)
-#' @param format The format of the video.
 #' @param height Height of the video in pixels.
 #' @param loop When true, the video will start from the beginning after finishing
 #' @param width Width of the video in pixels.
@@ -5850,14 +5846,15 @@ jupyter.widget.Valid <- R6::R6Class(
 #' @param tabbable Is widget tabbable?
 #' @param tooltip A tooltip caption.
 #' @param ... Other traits, by name.
+#' @inheritParams Media
 #'
 #' @returns A `jupyter.widget.Video` widget.
 #' @export
 Video <- function(
   value = raw(),
+  format = NULL,
   autoplay = TRUE,
   controls = TRUE,
-  format = "mp4",
   height = "",
   loop = TRUE,
   width = "",
@@ -5868,9 +5865,9 @@ Video <- function(
 ) {
   jupyter.widget.Video$new(
     value = value,
+    format = format,
     autoplay = autoplay,
     controls = controls,
-    format = format,
     height = height,
     loop = loop,
     width = width,
@@ -5888,7 +5885,7 @@ Video <- function(
 #' @export
 jupyter.widget.Video <- R6::R6Class(
   "jupyter.widget.Video",
-  inherit = jupyter.widget.DOMWidget,
+  inherit = jupyter.widget.Media,
   cloneable = FALSE,
   active = list(
     autoplay = function(value) private$.binding("autoplay", value),

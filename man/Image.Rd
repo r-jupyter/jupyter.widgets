@@ -7,7 +7,7 @@
 \usage{
 Image(
   value = raw(),
-  format = "png",
+  format = NULL,
   height = "",
   width = "",
   layout = NULL,
@@ -17,9 +17,12 @@ Image(
 )
 }
 \arguments{
-\item{value}{The media data as a memory view of bytes.}
+\item{value}{The path of a file, a URL, or a raw vector.}
 
-\item{format}{The format of the image.}
+\item{format}{The format of the media, the second part of its MIME type,
+such as \code{"png"} or \code{"mpeg"}, or \code{"url"}. By default, it is that of the
+file's extension, and otherwise \code{"png"} for images, \code{"mp3"} for audio and
+\code{"mp4"} for videos.}
 
 \item{height}{Height of the image in pixels. Use layout.height for styling the widget.}
 

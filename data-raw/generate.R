@@ -29,6 +29,15 @@ range_value <- function(type, default) {
   )
 }
 
+media <- function() {
+  widget_spec(
+    inherit = "jupyter.widget.Media",
+    formals = c("value", "format"),
+    extra = c(value = "raw()", format = "NULL"),
+    inherit_params = "Media"
+  )
+}
+
 naive_datetime <- 'trait_datetime(naive = TRUE)'
 
 specs <- list(
@@ -57,7 +66,15 @@ specs <- list(
     defaults = c(value = "c(0, 1)")
   ),
 
+  ImageModel = media(),
+  AudioModel = media(),
+  VideoModel = media(),
+
+  # The names of ipywidgets' classes, where they aren't their models'
+  DatetimeModel = widget_spec(name = "DatetimePicker"),
+  TimeModel = widget_spec(name = "TimePicker"),
   NaiveDatetimeModel = widget_spec(
+    name = "NaiveDatetimePicker",
     traits = c(
       value = naive_datetime,
       min = naive_datetime,

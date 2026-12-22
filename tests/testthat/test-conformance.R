@@ -16,7 +16,7 @@ model_functions <- function() {
   exports <- getNamespaceExports("jupyter.widgets")
   out <- list()
   for (model in schema) {
-    name <- sub("Model$", "", model$model$name)
+    name <- widget_name(model$model$name)
     if (name %in% exports) {
       out[[model$model$name]] <- name
     }

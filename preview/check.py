@@ -130,6 +130,10 @@ check(
     "what is outside $capture() stays in the cell",
 )
 
+# Image(): the format of its file.
+images = [m["state"] for m in models if m.get("model_name") == "ImageModel"]
+check([i["format"] for i in images] == ["svg+xml"], "Image() finds the format")
+
 # anywidget(): the model of anywidget's extension, with the module.
 anywidgets = [m["state"] for m in models if m.get("model_name") == "AnyModel"]
 check(
