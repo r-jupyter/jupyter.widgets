@@ -15,8 +15,17 @@ output or as messages.
 \item \verb{$capture(code)}: runs \code{code}, and shows what it prints, its messages
 and warnings, the plot it draws, and its value if visible, as a cell
 would. An error is shown, and \verb{$capture()} returns \code{NULL}.
-\item \verb{$clear_output()}: removes the outputs.
+\item \verb{$clear_output(wait = FALSE)}: removes the outputs, or with \code{wait}, only
+when the next output comes, so that replacing it doesn't flicker.
 }
+
+In a kernel that says which request it handles (the \code{parent_header}
+capability, see \code{\link[hera:xeusr_capabilities]{hera::xeusr_capabilities()}}), the frontend captures the
+outputs, as with ipywidgets: they show while the code runs, with all its
+plots, and what it shows with \code{\link[hera:display]{hera::display()}}. \verb{$outputs} is then what
+the frontend sends back, so it is up to date from the next cell or event
+only. Elsewhere, R captures them and shows them when the code is done,
+with the last plot only.
 }
 \examples{
 out <- Output()

@@ -5980,7 +5980,7 @@ jupyter.widget.Output <- R6::R6Class(
         `_view_module_version` = trait_string("1.0.0", read_only = TRUE),
         `_view_name` = trait_string("OutputView", read_only = TRUE),
         msg_id = trait_string("", help = "Parent message id of messages to capture"),
-        outputs = trait_array(list(), items = trait_any(), help = "The output messages synced from the frontend.")
+        outputs = trait_outputs(help = "The output messages synced from the frontend.")
       )
     }
   )

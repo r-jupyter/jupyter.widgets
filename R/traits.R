@@ -311,6 +311,61 @@ trait_array <- function(
   )
 }
 
+# The outputs of an Output widget, as nbformat has them. The frontend sends
+# those it captures, which can be large, as plots: they are not echoed.
+trait_outputs <- function(help = "") {
+  trait <- trait_array(list(), items = trait_any(), help = help)
+  trait$from_json <- outputs_from_json
+  trait$echo <- FALSE
+  trait
+}
+
+# jsonlite makes a data frame of the outputs, with the fields of them all, NA
+# where an output has none: takes each output's own back.
+outputs_from_json <- function(json) {
+  lapply(json_elements(json), function(output) {
+    fields <- switch(
+      json_row(output$output_type) %||% "",
+      stream = c("output_type", "name", "text"),
+      error = c("output_type", "ename", "evalue", "traceback"),
+      names(output)
+    )
+    if (identical(json_row(output$output_type), "error")) {
+      output$traceback <- list(as.list(unlist(output$traceback)))
+    } else if (!identical(json_row(output$output_type), "stream")) {
+      fields <- setdiff(
+        fields,
+        c("name", "text", "ename", "evalue", "traceback")
+      )
+    }
+    output <- json_row(output[intersect(fields, names(output))])
+    # Metadata by MIME type, of the other outputs' types too
+    if (length(output$metadata)) {
+      kept <- intersect(names(output$metadata), names(output$data))
+      output$metadata <- output$metadata[kept]
+    }
+    output
+  })
+}
+
+# A row of the data frame that jsonlite makes of an array of objects, as the
+# object it was, at any depth: without its missing fields.
+json_row <- function(x) {
+  if (is.data.frame(x) || (is.list(x) && !is.null(names(x)))) {
+    fields <- lapply(as.list(x), json_row)
+    fields <- fields[!vapply(fields, is.null, TRUE)]
+    if (length(fields)) fields else namedlist()
+  } else if (is.list(x) && length(x) == 1L) {
+    x[[1]]
+  } else if (is.matrix(x)) {
+    as.list(x[1, ])
+  } else if (length(x) == 1L && is.na(x)) {
+    NULL
+  } else {
+    x
+  }
+}
+
 # An empty array of items of a type.
 empty_of <- function(items) {
   switch(

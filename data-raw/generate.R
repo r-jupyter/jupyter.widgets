@@ -33,7 +33,12 @@ naive_datetime <- 'trait_datetime(naive = TRUE)'
 
 specs <- list(
   ButtonModel = widget_spec(inherit = "jupyter.widget.ButtonBase"),
-  OutputModel = widget_spec(inherit = "jupyter.widget.OutputBase"),
+  OutputModel = widget_spec(
+    inherit = "jupyter.widget.OutputBase",
+    traits = c(
+      outputs = 'trait_outputs(help = "The output messages synced from the frontend.")'
+    )
+  ),
 
   DropdownModel = selection("jupyter.widget.Selection"),
   RadioButtonsModel = selection("jupyter.widget.Selection"),

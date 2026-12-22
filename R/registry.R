@@ -4,6 +4,14 @@
 the <- new.env(parent = emptyenv())
 the$widgets <- new.env(parent = emptyenv())
 the$manager <- NULL
+# The header of the frontend's message that callbacks are running for.
+the$request <- NULL
+
+# The header of the cell that runs, or whose widget's callbacks run, or NULL
+# if the kernel doesn't say.
+request_cell <- function() {
+  if (hera::xeusr_has_capability("parent_header")) hera::parent_header()
+}
 
 widget_get <- function(model_id) {
   the$widgets[[model_id]]

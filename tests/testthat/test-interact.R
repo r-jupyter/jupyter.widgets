@@ -2,7 +2,7 @@
 # them: the messages R sends, and those the frontend sends back.
 
 test_that("interact() displays a box of controls and an output", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   w <- interact(function(n = 2L) n * 10)
 
   view <- displayed(kernel)[[1]][["application/vnd.jupyter.widget-view+json"]]
@@ -23,7 +23,7 @@ test_that("interact() displays a box of controls and an output", {
 })
 
 test_that("interact() splices controls", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   controls <- list(n = 3L, label = "a")
   w <- interact(function(n, label) paste(label, n), !!!controls)
 
@@ -33,7 +33,7 @@ test_that("interact() splices controls", {
 })
 
 test_that("a control changed in the frontend runs the function again", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   w <- interactive_widget(function(n = 2L) {
     cat("n is", n, "\n")
     n * 10
@@ -54,7 +54,7 @@ test_that("a control changed in the frontend runs the function again", {
 })
 
 test_that("controls come from abbreviations and default values", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   f <- function(
     n = 10L,
     x = 0.5,
@@ -105,7 +105,7 @@ test_that("abbreviations follow ipywidgets for sliders", {
 })
 
 test_that("widgets and fixed values are used as they are", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   slider <- IntSlider(value = 3)
   w <- interactive_widget(function(a, b) a * b, a = slider, b = fixed(2))
   expect_identical(w$controls, list(a = slider))
@@ -119,7 +119,7 @@ test_that("widgets and fixed values are used as they are", {
 })
 
 test_that("interact_manual() runs when the frontend clicks its button", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   w <- interact_manual(function(n = 2L) n * 10)
   button <- w$children[[2]]
   expect_identical(
@@ -137,7 +137,7 @@ test_that("interact_manual() runs when the frontend clicks its button", {
 })
 
 test_that("errors, warnings and plots show in the output", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   w <- interactive_widget(function(n = 2L) {
     if (n > 2) {
       stop("too big")
@@ -181,7 +181,7 @@ test_that("bad abbreviations are errors", {
 })
 
 test_that("interactive_output() follows its controls", {
-  kernel <- hera::local_mock_kernel()
+  kernel <- local_kernel_without_capture()
   a <- IntSlider(value = 1)
   b <- IntSlider(value = 2)
   out <- interactive_output(function(a, b) a + b, list(a = a, b = b))
@@ -189,4 +189,21 @@ test_that("interactive_output() follows its controls", {
   frontend_update(kernel, b, value = 5L)
   expect_identical(sent_outputs(kernel, out)[[1]]$text, "[1] 6\n")
   expect_snapshot(error = TRUE, interactive_output(identity, list(a)))
+})
+
+test_that("the frontend captures what interact() shows, in the message that runs it", {
+  kernel <- hera::local_mock_kernel()
+  output <- NULL
+  seen <- NULL
+  w <- interactive_widget(
+    function(n = c(0L, 10L)) {
+      seen <<- output$msg_id
+      invisible(n)
+    },
+    n = 3L
+  )
+  output <- w$output
+  frontend_update(kernel, w$controls$n, value = 4L)
+  expect_match(seen, "^0msg")
+  expect_identical(output$msg_id, "")
 })
