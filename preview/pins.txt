@@ -3,5 +3,5 @@
 # as in r-jupyter/preview's pins.txt.
 #
 # kind      repository                                  commit
-kernel      jupyter-xeus/xeus-r                         747f9341a454f573a894810167657e294d39994f
-r           r-jupyter/hera                              07107667bda3f7964700998e87a3d17305293d36
+kernel      jupyter-xeus/xeus-r                         91823b55e8cb16b740b7b1d9bcb85dbb4ca222de
+r           r-jupyter/hera                              720b2c1faa8ad8f05a7d7a6a861957086515352a

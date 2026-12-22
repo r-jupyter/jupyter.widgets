@@ -70,6 +70,19 @@ test('the widgets notebook', async ({ page, tmpPath }) => {
     'Clicked 2 times'
   );
 
+  // What a callback prints and raises: under its widget, not under the last
+  // cell that ran.
+  const fails = await run(page, 'fails <- Button(');
+  const last = await run(page, 'slider$value <- 8');
+  await fails.getByRole('button', { name: 'Fail' }).click();
+  await expect(fails.locator('.jp-OutputArea').first()).toContainText(
+    'About to fail'
+  );
+  await expect(fails.locator('.jp-OutputArea').first()).toContainText(
+    'failed on purpose'
+  );
+  await expect(last.locator('.jp-OutputArea-output')).toHaveCount(0);
+
   // Output$capture(): the page routes the outputs to the widget.
   const output = (await run(page, 'out <- Output()')).locator('.widget-output');
   const capturing = await run(page, 'cat("before');
