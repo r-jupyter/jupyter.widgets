@@ -31,7 +31,7 @@
 #' ```
 #'
 #' The article
-#' [Your own widgets with anywidget](https://r-jupyter.github.io/jupyter.widgets/articles/anywidget.html)
+#' [Your own widgets with anywidget](https://paon.science/jupyter.widgets/articles/anywidget.html)
 #' writes one step by step. See
 #' [anywidget's documentation](https://anywidget.dev/en/afm/) for the rest.
 #'

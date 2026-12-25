@@ -13,7 +13,7 @@ Interactive 'Jupyter' widgets, such as sliders, buttons and text boxes, for R in
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://r-jupyter.github.io/jupyter.widgets/}
+  \item \url{https://paon.science/jupyter.widgets/}
   \item \url{https://github.com/r-jupyter/jupyter.widgets}
   \item Report bugs at \url{https://github.com/r-jupyter/jupyter.widgets/issues}
 }

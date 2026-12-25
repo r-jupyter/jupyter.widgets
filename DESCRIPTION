@@ -13,7 +13,7 @@ Description: Interactive 'Jupyter' widgets, such as sliders, buttons and
     generated from the widget model specification of 'ipywidgets', and other
     packages can define widgets of their own.
 License: MIT + file LICENSE
-URL: https://r-jupyter.github.io/jupyter.widgets/, https://github.com/r-jupyter/jupyter.widgets
+URL: https://paon.science/jupyter.widgets/, https://github.com/r-jupyter/jupyter.widgets
 BugReports: https://github.com/r-jupyter/jupyter.widgets/issues
 Encoding: UTF-8
 Depends:
