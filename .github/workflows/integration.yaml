@@ -1,7 +1,7 @@
 name: Integration
 
-# The integration test: jupyter.widgets from this checkout, with xeus-r and
-# hera at the commits of preview/pins.txt, in JupyterLab with its widget
+# The integration test: jupyter.widgets from this checkout, with the
+# released xeus-r and hera, in JupyterLab with its widget
 # manager. preview/widgets.ipynb runs on the kernel, then in JupyterLab
 # with Playwright. Not part of the R package, nor of R CMD check.
 
