@@ -1,7 +1,0 @@
-# What the preview installs before jupyter.widgets, which comes from this
-# checkout, in this order, and at which commit. Commits of main branches,
-# as in r-jupyter/preview's pins.txt.
-#
-# kind      repository                                  commit
-kernel      jupyter-xeus/xeus-r                         91823b55e8cb16b740b7b1d9bcb85dbb4ca222de
-r           r-jupyter/hera                              720b2c1faa8ad8f05a7d7a6a861957086515352a
