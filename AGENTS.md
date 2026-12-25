@@ -62,7 +62,7 @@ which find cells by how their source starts. See `preview/README.md`.
 
 ## Website
 
-https://r-jupyter.github.io/jupyter.widgets/ is built by `pkgdown.yaml`,
+https://paon.science/jupyter.widgets/ is built by `pkgdown.yaml`,
 with the theme of
 [jupyter.pkgdown](https://github.com/r-jupyter/jupyter.pkgdown). A new help
 topic, generated ones included, goes in the reference of `_pkgdown.yml`:
